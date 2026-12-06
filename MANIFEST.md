@@ -4,8 +4,9 @@ Private backup of everything used to build the MCV Fahhemny AI course video.
 
 ## Contents by folder
 
-### `(root)/` - 3 files
+### `(root)/` - 4 files
 Full-video renders (fahhemny_full.mp4, v10, v11).
+- `MANIFEST.md`
 - `fahhemny_full.mp4`
 - `fahhemny_full_v10.mp4`
 - `fahhemny_full_v11.mp4`
@@ -37,6 +38,23 @@ Build scripts that generate the video sections.
 - `code/preview_build/`: 1 files
 - `code/section_builds/`: 22 files
 - `code/tap_markers/`: 1 files
+
+### `support/` - 63 files
+Support files for sections 0-7 (see detail below).
+
+From the builder's own pack manifest (sections 0-7 support files, no secrets):
+
+- `support/scripts/` - build.py (shared helpers: text layers, fonts, glow, fade), build2.py, section0-7 build scripts (section*.py, _v2 variants), taprun.py (tap overlay for phone clips). Scripts identical to copies already in code/ were not duplicated.
+- `support/sim/` - HTML simulations rendered frame by frame (chat, site1, site2, inspect, accounts, counter), lib.js, base.css, cur.svg (cursor), shot.js + package.json (node renderer). Identical copies of most sim files already live in code/section_builds/sim/.
+- `support/recording/` - rec*.py, post*.py, probe.py, cam*.json, log*.json: browser recording + camera path scripts. Credentials are read from env vars EM and PW at run time; nothing stored.
+- `support/audio_sfx/` - sfx1133.mp3 (Mixkit "Camera shutter hard click", the hook sound at 0.5 volume), other Mixkit SFX tried (1061, 1490, 2568 - identical copies already in project_files/audio/sfx_mixkit/), mk_*.html pages the SFX were fetched from (a Mixkit frontend accessToken in those pages was redacted).
+- `support/fonts/` - f.ttf, f2.ttf (Arabic fonts used by build.py).
+- `support/logos/` - real logos: Z.ai, GitHub, Vercel, Supabase (+ brand zip).
+- `support/data/` - ids.txt + rank.py (Mixkit stock candidate search), pieces*.json / ev*.json (scene timings of earlier sections).
+- `support/STOCK.md` - Mixkit stock IDs by section (URL pattern https://assets.mixkit.co/videos/ID/ID-720.mp4).
+
+Not included per the builder: stock mp4 files (re-downloadable by ID), frame dumps, intermediate mp4/wav, phone recordings, WAV voice files.
+
 
 ### `video/` - 18 files
 Rendered previews, per-section videos and tap samples.
