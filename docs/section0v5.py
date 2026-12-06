@@ -35,7 +35,7 @@ pieces=[];events=[];T=0.0;twavs=[]
 for i,(cap,br,bs) in enumerate(CARDS):
     w=trim(i,WAVS[i]);twavs.append(w);wd=dur(w)
     pieces.append(dict(cap=cap,br=br,bs=bs,d=wd,t=T,card7=(i==6)))
-    events+=[(T,'whoosh'),(T+0.2,'click')]+([(T,'cam')] if i==6 else []);T+=wd
+    events+=[(T,'cam')];T+=wd  # v5d: hook's text sound = Mixkit 1133 'Camera shutter hard click' at each text appearance, vol 0.5 (matched by correlation on hook audio)
 print('body total',round(T,2))
 json.dump(dict(events=events,total=T,wavs=twavs),open(B+'ev0v5.json','w'))
 def logo(p,h):
@@ -84,7 +84,7 @@ fc.append(''.join(f'[n{i}]' for i in range(len(twavs)))+f"concat=n={len(twavs)}:
 ins=[]
 for w in twavs:ins+=['-i',w]
 labels=['nar'];k=len(twavs)
-SMAP={'whoosh':('sfx1490.mp3','0.28','atrim=0:0.8,'),'click':('sfx2568.mp3','0.45',''),'cam':('sfx1133.mp3','0.5','')}
+SMAP={'cam':('sfx1133.mp3','0.5','')}
 for t,kind in ev['events']:
     sfx,vol,tr=SMAP[kind]
     ins+=['-i',B+sfx]
