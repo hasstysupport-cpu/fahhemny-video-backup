@@ -1,0 +1,127 @@
+import subprocess,os,sys,json
+# Section 5 build (v5 script): "الذكاء الاصطناعي بيشتغل إزاي؟". Usage: python3 section2.py OUT.mp4
+# Mixkit stock + his live-site recording (first seconds) + typed-text scenes rendered from real text (no icons). SFX = Mixkit 1133 vol 0.5 at every text appearance.
+src_top=open('/tmp/b/build.py').read().split("# font fix for Latin")[0]
+exec(src_top)
+from PIL import Image,ImageDraw
+import numpy as np
+OUT=sys.argv[1]
+B='/tmp/b/';O=B+'s5/b/';os.makedirs(O,exist_ok=True);ST=B+'s5/st/';D2='/downloads/'
+SITE=D2+'site_login_test_v2.mp4'
+S=lambda i:ST+str(i)+'.mp4'
+import glob
+def wv(t): return glob.glob(D2+'speech-20261206-'+t+'-*.wav')[0]
+WAVS=[wv(t) for t in ['223816','223821','223826','223831','223837','223842','223849','223854','223900']]
+LEAD=0.2
+def P(t,c,kind='clip',clip=None,ss=0,band=False,states=None):return dict(t=t,cap=c,kind=kind,clip=clip,ss=ss,band=band,states=states)
+C=lambda:'/tmp/b/s5/st/chat1.mp4'
+SI='/tmp/b/s5/st/site1.mp4'
+def Q(t,c,**k):
+    k.setdefault('band',True);return P(t,c,**k)
+def R(t,c,base,**k):  # sim clip, continuous from card-relative time
+    return Q(t,c,clip=k.pop('clip',SI),ss=base+max(0.5,t-0.2) if t>0 else base,**k)
+CARDS=[
+ [R(0,('ده البرومبت الأول','«اعمل موقع تعليمي»'),0,clip=C()),R(3.9,('بنلزقه وندوس','إرسال'),0,clip=C()),R(5.8,('الـ Agent','بيشتغل!'),0,clip=C())],
+ [R(0,('شوف الشكل','ألوان مرتبة'),0),R(3.6,('عناوين','وصفحة شكلها محترم'),0)],
+ [R(0,('أول سؤال','بيشتغل؟'),7.0)],
+ [R(0,('ندوس على','«تسجيل الدخول»'),12.4),R(2.9,('مفيش','حاجة بتحصل'),12.4),R(4.4,('ندوس على','«أضف درس»'),12.4),R(6.5,('برضه','مفيش'),12.4)],
+ [P(0,('الموقع ده','صورة موقع'),kind='dark'),P(2.0,('معرض عقارات','شقة مجهزة للعرض'),clip=S(22513),ss=0),P(3.4,('شقة','مجهزة للعرض'),clip=S(3090),ss=1),P(5.4,('بس الحنفية','مش موصلة بمية'),clip=S(20239),ss=0.5)],
+ [R(0,('لو كتبنا درس','وقفلنا الصفحة'),21.0),R(3.2,('نفتحها تاني','كل حاجة راحت'),21.0),R(4.6,('مفيش مكان','بيتحفظ فيه حاجة'),21.0)],
+ [P(0,('مش غلط الـ AI','عمل اللي اتطلب منه'),kind='dark'),P(4.2,('إحنا قلنا','«موقع تعليمي»'),kind='dark'),P(7.2,('ما قلناش','«عايزين حسابات»'),kind='dark'),P(9.0,('ما قلناش','«الدروس تتحفظ»'),kind='dark'),P(10.8,('ما قلناش','«الأزرار تشتغل»'),kind='dark')],
+ [P(0,('افتكر الجملة دي',''),clip=S(4915),ss=1),P(1.6,('الـ AI بيمشي على اللي بتكتبه','مش على اللي في دماغك'),clip=S(4915),ss=3)],
+ [P(0,('نرجع للأسئلة','بيشتغل؟ لأ'),kind='dark'),P(4.6,('آمن؟','مفيش حاجة نسأل عليها'),kind='dark'),P(7.4,('ينفع للناس؟','لأ'),kind='dark'),P(10.0,('النتيجة التانية','يلا نشوفها'),kind='dark')],
+]
+def dur(p): return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p]))
+def trim(i,w):
+    o=O+'w%02d.wav'%i
+    if not os.path.exists(o):
+        subprocess.run(['ffmpeg','-v','error','-y','-i',w,'-af','silenceremove=start_periods=1:start_threshold=-35dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-35dB:start_silence=0.08,areverse,aformat=sample_rates=44100:channel_layouts=mono',o],check=True)
+    return o
+fr=O+'vig.png'
+yy,xx=np.mgrid[0:H,0:W];r=np.minimum(1,np.sqrt(((xx-W/2)/(W*0.62))**2+((yy-H/2)/(H*0.7))**2))
+v=Image.new('RGBA',(W,H),(10,12,24,0));v.putalpha(Image.fromarray((150*r*r+40).astype('uint8'),'L'));v.save(fr)
+ROWS=['ضصثقفغعهخحج','شسيبلاتنمكط','ئءؤرلاىةوزظ']
+def kbbg(path,st):
+    text,sugg,hl=st
+    L=Image.new('RGBA',(W,H),(14,17,30,255));d=ImageDraw.Draw(L)
+    d.rounded_rectangle((260,330,1020,392),16,fill=(30,35,56,255),outline=ORG+(255,),width=3)
+    if text: L.alpha_composite(txt_layer(text,44,WHT,640,361,maxw=700,glow=False))
+    d.rounded_rectangle((260,402,1020,452),12,fill=(24,28,46,255))
+    if sugg:
+        d.rounded_rectangle((640-110,406,640+110,448),12,fill=ORG+(255,))
+        L.alpha_composite(txt_layer(sugg,34,(20,20,30),640,427,maxw=200,glow=False))
+    for r,row in enumerate(ROWS):
+        n=len(row);kw=62;g=8;x0=640-(n*(kw+g)-g)/2
+        for q,ch in enumerate(row):
+            x=x0+q*(kw+g);y=468+r*74
+            on=(ch==hl)
+            d.rounded_rectangle((x,y,x+kw,y+64),10,fill=ORG+(255,) if on else (44,50,76,255))
+            L.alpha_composite(txt_layer(ch,38,(20,20,30) if on else WHT,x+kw/2,y+32,maxw=60,glow=False))
+    L.save(path)
+def darkbg(path,states=None):
+    L=Image.new('RGBA',(W,H),(14,17,30,255))
+    if states is not None:
+        d=ImageDraw.Draw(L);d.rounded_rectangle((200,500,1080,640),24,outline=ORG+(255,),width=5,fill=(24,28,46,255))
+        if states: L.alpha_composite(txt_layer(states,70,WHT,640,570,maxw=800,glow=False))
+    L.save(path)
+def extra_paste(path,extra):
+    if not extra: return
+    L=Image.open(path).convert('RGBA')
+    for e in extra:
+        im=Image.open(e).convert('RGBA');im.thumbnail((380,150));L.alpha_composite(im,(640-im.width//2,520))
+    L.save(path)
+pieces=[];events=[];T=0.0;twavs=[]
+for i,subs in enumerate(CARDS):
+    w=trim(i,WAVS[i]);twavs.append(w);wd=dur(w)
+    for k,s in enumerate(subs):
+        t0=0.0 if k==0 else max(0.5,s['t']-LEAD)
+        t1=wd if k==len(subs)-1 else max(0.5,subs[k+1]['t']-LEAD)
+        pieces.append(dict(s,d=t1-t0,card=i,k=k));events.append((T+t0,'cam'))
+    T+=wd
+print('body total',round(T,2),'pieces',len(pieces))
+for j,p in enumerate(pieces):
+    out=O+'p%02d.mp4'%j;d=p['d']
+    if os.path.exists(out+'.ok'):continue
+    a=O+'a%02d.png'%j;b=O+'b%02d.png'%j
+    clip=p['clip'];ss=p['ss'];eqs="eq=brightness=-0.25:saturation=0.9"
+    if p['kind'] in('dark','type','kb'):
+        states=p['states'] if p['kind'] in('type','kb') else None
+        bs=O+'bs%02d.mp4'%j
+        if p['kind']=='dark': darkbg(O+'bg%02d.png'%j);extra_paste(O+'bg%02d.png'%j,p.get('extra'));subprocess.run(['ffmpeg','-v','error','-y','-loop','1','-framerate','30','-t',f"{d:.3f}",'-i',O+'bg%02d.png'%j,'-c:v','libx264','-crf','24','-pix_fmt','yuv420p',bs],check=True)
+        else:
+            lst=[];n=len(states)
+            for q,stt in enumerate(states):
+                (kbbg if p['kind']=='kb' else darkbg)(O+'st%02d_%d.png'%(j,q),stt)
+            seg=(d*0.85)/max(1,n-1) if n>1 else d
+            with open(O+'sl%02d.txt'%j,'w') as f:
+                for q in range(n):
+                    f.write(f"file '{O}st{j:02d}_{q}.png'\nduration {seg if q<n-1 else max(0.1,d-seg*(n-1)):.3f}\n")
+                f.write(f"file '{O}st{j:02d}_{n-1}.png'\n")
+            subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',O+'sl%02d.txt'%j,'-vf','fps=30,format=yuv420p','-t',f"{d:.3f}",'-c:v','libx264','-crf','24',bs],check=True)
+        clip=bs;ss=0;eqs="eq=brightness=0"
+    if p['band']:
+        ba=Image.new('RGBA',(W,H),(0,0,0,0));ImageDraw.Draw(ba).rounded_rectangle((120,235,1160,500),24,fill=(8,10,20,232));ba.alpha_composite(txt_layer(p['cap'][0],56,WHT,640,300,maxw=1000,glow=False));ba.save(a)
+        txt_layer(p['cap'][1],110,ORG,640,420,maxw=1100).save(b);eqs="eq=brightness=-0.12:saturation=1"
+    else:
+        txt_layer(p['cap'][0],56,WHT,640,300,maxw=1000,glow=False).save(a);txt_layer(p['cap'][1],110,ORG,640,420,maxw=1100).save(b)
+    if p['kind'] in('type','kb'): txt_layer(p['cap'][0],56,WHT,640,120,maxw=1000,glow=False).save(a);txt_layer(p['cap'][1],100,ORG,640,250,maxw=1000).save(b)
+    base=['-ss',str(ss),'-t',f"{d:.3f}",'-i',clip];vf=f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{eqs},fps=30,setsar=1"
+    vg='[bg]null[v1]' if (p['band'] or p['kind'] in('dark','type','kb')) else '[bg][1:v]overlay=0:0[v1]'
+    fg=f"[0:v]{vf}[bg];{vg};[2:v]format=rgba,fade=t=in:st=0.12:d=0.15:alpha=1[l1];[3:v]format=rgba,fade=t=in:st=0.22:d=0.15:alpha=1[l2];[v1][l1]overlay=0:0[v2];[v2][l2]overlay=0:0,format=yuv420p[out]"
+    open(O+'g%02d.txt'%j,'w').write(fg)
+    cmd=['ffmpeg','-v','error','-y',*base,'-loop','1','-framerate','30','-t',f"{d:.3f}",'-i',fr,'-loop','1','-framerate','30','-t',f"{d:.3f}",'-i',a,'-loop','1','-framerate','30','-t',f"{d:.3f}",'-i',b,
+         '-filter_complex_script',O+'g%02d.txt'%j,'-map','[out]','-an','-c:v','libx264','-crf','24','-preset','veryfast','-r','30','-pix_fmt','yuv420p',out]
+    subprocess.run(cmd,check=True);open(out+'.ok','w').write('1')
+open(O+'list.txt','w').write(''.join(f"file '{O}p{j:02d}.mp4'\n" for j in range(len(pieces))))
+subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',O+'list.txt','-c:v','libx264','-crf','20','-preset','veryfast','-r','30','-pix_fmt','yuv420p',O+'body_fix.mp4'],check=True)
+fc=[];ins=[]
+for i,w in enumerate(twavs): fc.append(f"[{i}:a]aformat=sample_rates=44100:channel_layouts=mono[n{i}]");ins+=['-i',w]
+fc.append(''.join(f'[n{i}]' for i in range(len(twavs)))+f"concat=n={len(twavs)}:v=0:a=1,volume=0.9[nar]")
+labels=['nar'];k=len(twavs)
+for t,_ in events:
+    ins+=['-i',B+'sfx1133.mp3'];fc.append(f"[{k}:a]aformat=sample_rates=44100:channel_layouts=mono,volume=0.5,adelay={int(t*1000)}[s{k}]");labels.append(f"s{k}");k+=1
+fc.append('['+']['.join(labels)+"]amix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.95[a]"%len(labels))
+subprocess.run(['ffmpeg','-v','error','-y',*ins,'-filter_complex',';'.join(fc),'-map','[a]','-t',f"{T:.3f}",O+'body.wav'],check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-i',O+'body_fix.mp4','-i',O+'body.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','128k','-shortest','-movflags','+faststart',OUT],check=True)
+json.dump(dict(events=events,total=T),open(O+'ev.json','w'))
+print('final',OUT,os.path.getsize(OUT)//1024,'KB')

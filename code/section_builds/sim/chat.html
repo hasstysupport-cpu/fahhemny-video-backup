@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<style>
+body{background:radial-gradient(1200px 700px at 70% -10%,#1b2140 0,#0b0e1a 60%)}
+#side{position:absolute;right:0;top:0;width:72px;height:720px;background:#0e1222;border-left:1px solid #1d2340;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:24px}
+.dot{width:34px;height:34px;border-radius:10px;background:#1a2040}
+.dot.on{background:linear-gradient(135deg,#ff8a3d,#e8601c)}
+#top{position:absolute;right:72px;left:0;top:0;height:64px;border-bottom:1px solid #1d2340;display:flex;align-items:center;padding:0 28px;color:#e9ecf8;font-size:22px;gap:14px}
+#top .pill{background:#1a2040;border-radius:20px;padding:5px 14px;font-size:15px;color:#9aa4d0}
+#feed{position:absolute;right:72px;left:0;top:64px;height:520px;padding:26px 120px;overflow:hidden}
+.msg{margin-bottom:20px;opacity:0;transform:translateY(12px)}
+.u{background:#1a2142;color:#f1f3fb;border-radius:20px 20px 4px 20px;padding:16px 22px;font-size:25px;line-height:1.6;max-width:760px;margin-right:0;margin-left:auto;direction:rtl;border:1px solid #28305a}
+.a{color:#dfe3f5;font-size:21px;max-width:860px;line-height:1.7}
+.step{display:flex;align-items:center;gap:12px;margin:8px 0;color:#a9b2da;font-size:20px;opacity:0}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid #ff8a3d;display:inline-block;position:relative}
+.chk.ok{background:#ff8a3d}.chk.ok:after{content:'';position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #0b0e1a;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.card{border:1px solid #2a3260;background:#121733;border-radius:18px;padding:18px 22px;display:flex;align-items:center;gap:18px;margin-top:16px;color:#fff;font-size:22px;opacity:0}
+.card .btn{margin-right:auto;background:linear-gradient(135deg,#ff8a3d,#e8601c);color:#fff;border-radius:12px;padding:8px 20px;font-size:19px}
+.thumb{width:84px;height:56px;border-radius:10px;background:linear-gradient(135deg,#3b6cff,#7a4dff)}
+#box{position:absolute;right:192px;left:120px;bottom:34px;height:92px;border-radius:26px;background:#121733;border:1.5px solid #2a3260;display:flex;align-items:center;padding:0 24px;color:#f1f3fb;font-size:26px;overflow:hidden}
+#box .ph{color:#6b74a3}
+#send{position:absolute;left:140px;bottom:52px;width:56px;height:56px;border-radius:50%;background:#2a3260;display:flex;align-items:center;justify-content:center}
+#send:after{content:'';width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:18px solid #fff}
+</style>
+<div id=side><div class="dot on"></div><div class=dot></div><div class=dot></div></div>
+<div id=top><span>Agent</span><span class=pill id=mdl>وضع البناء</span></div>
+<div id=feed>
+ <div class=msg id=m1><div class=u id=ut></div></div>
+ <div class="msg a" id=m2><div class=step id=s1><i class=chk></i>بيفهم الطلب</div><div class=step id=s2><i class=chk></i>بيكتب الكود</div><div class=step id=s3><i class=chk></i>بيبني الصفحات</div><div class=step id=s4><i class=chk></i>بيجرّب الموقع</div><div class=card id=card><div class=thumb></div><div id=ct></div><div class=btn>افتح الموقع</div></div></div>
+</div>
+<div id=box><span id=bt class=ph>اكتب طلبك...</span></div><div id=send></div>
+<img id=cur src=cur.svg><div id=rips></div>
+<script src=lib.js></script><script>
+const P={e1:{p:'اعمل موقع تعليمي للطلاب',c:'موقع تعليمي للطلاب'}};
+const K=P[(location.hash||'#e1').slice(1)]||P.e1;
+window.render=function(t){
+ // 0.6-1.0 click box, typing 1.2-4.2, send tap 4.7, answer 5.4+
+ const tx=typed(K.p,t,0.2,3.4);
+ const bt=document.getElementById('bt');bt.className=tx&&t<5.0?'':'ph';bt.textContent=t<5.0?(tx||'اكتب طلبك...'):'اكتب طلبك...';
+ document.getElementById('send').style.background=t>3.4&&t<5.0?'linear-gradient(135deg,#ff8a3d,#e8601c)':'#2a3260';
+ const m1=document.getElementById('m1');const k=seg(t,5.0,5.4);m1.style.opacity=k;m1.style.transform=`translateY(${12*(1-k)}px)`;document.getElementById('ut').textContent=K.p;
+ const m2=document.getElementById('m2');m2.style.opacity=seg(t,5.5,5.8);
+ [5.9,6.5,7.1,7.7].forEach((a,i)=>{const s=document.getElementById('s'+(i+1));s.style.opacity=seg(t,a,a+0.3);s.querySelector('.chk').className='chk'+(t>a+0.5?' ok':'')});
+ const c=document.getElementById('card');c.style.opacity=seg(t,8.3,8.6);document.getElementById('ct').textContent=K.c+'  •  جاهز';
+ cursor(t,[{t:0,x:900,y:520},{t:0.3,x:520,y:640},{t:3.4,x:520,y:640},{t:4.6,x:172,y:660},{t:5.0,x:172,y:660,tap:1},{t:9,x:172,y:660}].map(p=>Object.assign({},p)));
+};
+</script>

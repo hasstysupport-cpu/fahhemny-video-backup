@@ -1,0 +1,5 @@
+@font-face{font-family:AR;src:url(AR.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#0b0e1a;font-family:AR,sans-serif;direction:rtl}
+#cur{position:absolute;width:22px;height:30px;z-index:999;pointer-events:none;left:0;top:0}
+.rip{position:absolute;width:20px;height:20px;border-radius:50%;border:3px solid #000;z-index:998;pointer-events:none;opacity:0}

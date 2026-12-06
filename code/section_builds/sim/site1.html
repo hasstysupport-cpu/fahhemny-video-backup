@@ -1,0 +1,62 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<style>
+body{background:#fff;color:#1b2340}
+#chrome{position:absolute;top:0;left:0;right:0;height:44px;background:#e9ecf3;border-bottom:1px solid #cfd5e4;direction:ltr;display:flex;align-items:center;padding:0 14px;gap:10px}
+.d{width:12px;height:12px;border-radius:50%;background:#c3c9da}
+#url{margin-left:20px;background:#fff;border-radius:16px;height:28px;width:520px;font:15px/28px sans-serif;color:#4a5370;padding:0 14px}
+#load{position:absolute;left:0;bottom:-1px;height:3px;background:#3b6cff;width:0}
+#pg{position:absolute;top:44px;left:0;width:1280px;height:676px;overflow:hidden;background:#f6f8fd}
+#in{position:absolute;left:0;top:0;width:1280px;height:760px}
+#nav{position:absolute;left:0;right:0;top:0;height:70px;background:#fff;box-shadow:0 1px 8px #1b234012;display:flex;align-items:center;padding:0 48px;gap:34px;font-size:21px}
+#logo{font-size:30px;font-weight:700;color:#3b6cff;margin-left:30px}
+.lk{color:#46506f}
+#login{position:absolute;left:48px;top:14px;height:42px;padding:0 24px;border-radius:21px;background:#3b6cff;color:#fff;font-size:20px;line-height:42px}
+#hero{position:absolute;right:70px;top:92px;width:620px}
+#hero h1{font-size:52px;line-height:1.25;color:#17204a}
+#hero p{font-size:22px;color:#59628a;margin-top:10px;line-height:1.7}
+#cta{display:inline-block;margin-top:18px;background:linear-gradient(135deg,#ff8a3d,#e8601c);color:#fff;padding:14px 38px;border-radius:30px;font-size:24px}
+#blob{position:absolute;left:90px;top:96px;width:420px;height:260px;border-radius:40px;background:linear-gradient(135deg,#3b6cff,#8a5cff);box-shadow:0 20px 50px #3b6cff55}
+#blob b{position:absolute;left:30px;top:30px;right:30px;color:#fff;font-size:30px}
+#blob i{position:absolute;left:30px;right:30px;height:14px;border-radius:7px;background:#ffffff55}
+.cd{position:absolute;top:430px;width:360px;height:130px;border-radius:22px;background:#fff;box-shadow:0 8px 24px #1b234014;padding:20px 24px}
+.cd h3{font-size:28px;color:#17204a}.cd span{display:block;font-size:19px;color:#6b7497;margin-top:6px}
+.cd u{position:absolute;left:22px;bottom:18px;text-decoration:none;background:#eef2ff;color:#3b6cff;padding:6px 20px;border-radius:16px;font-size:18px}
+#form{position:absolute;left:60px;right:60px;top:592px;height:76px;border-radius:22px;background:#fff;box-shadow:0 8px 24px #1b234014;display:flex;align-items:center;padding:0 26px;gap:18px;font-size:22px;color:#46506f}
+#fld{width:640px;height:50px;border:2px solid #d4dbf0;border-radius:14px;padding:0 16px;line-height:46px;font-size:23px;color:#17204a;position:relative;direction:rtl}
+#fld.f{border-color:#3b6cff}
+#add{position:absolute;left:26px;top:17px;height:50px;padding:0 28px;border-radius:14px;background:#3b6cff;color:#fff;font-size:21px;line-height:50px}
+.press{transform:scale(.96)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+<div id=chrome><i class=d></i><i class=d></i><i class=d></i><div id=url>localhost:3000</div><div id=load></div></div>
+<div id=pg><div id=in>
+ <div id=nav><span id=logo>تعلّم</span><span class=lk>الدروس</span><span class=lk>الاختبارات</span><span class=lk>عن المنصة</span><div id=login>تسجيل الدخول</div></div>
+ <div id=hero><h1>تعلّم بطريقتك،<br>في أي وقت</h1><p>دروس مبسطة، واختبارات، وكل اللي محتاجه عشان تذاكر صح.</p><div id=cta>ابدأ التعلم</div></div>
+ <div id=blob><b>درس اليوم</b><i style="top:110px"></i><i style="top:140px;right:100px"></i><i style="top:170px"></i></div>
+ <div class=cd style="right:70px"><h3>الرياضيات</h3><span>٢٤ درس</span><u>ابدأ الدرس</u></div>
+ <div class=cd style="right:460px"><h3>العلوم</h3><span>١٨ درس</span><u>ابدأ الدرس</u></div>
+ <div class=cd style="right:850px"><h3>اللغة العربية</h3><span>٣١ درس</span><u>ابدأ الدرس</u></div>
+ <div id=form><span>درس جديد:</span><div id=fld></div><div id=add>أضف درس</div></div>
+</div><div id=flash></div></div>
+<img id=cur src=cur.svg><div id=rips></div>
+<script src=lib.js></script><script>
+const L1='درس الرياضيات: الكسور';
+window.render=function(t){
+ const ins=document.getElementById('in');
+ // A: 0-20.2   B (card 6): 21-29.2
+ document.getElementById('pg').style.opacity=t<0.4?seg(t,0,0.4):1;
+ let sy=0; if(t<7)sy=-seg(t,0.5,6.5)*70; ins.style.transform=`translateY(${sy}px)`;
+ // taps
+ const login=[14.0,0.5],add=[17.7];
+ const press=(id,a)=>document.getElementById(id).classList.toggle('press',t>a&&t<a+0.15);
+ press('login',14.0);press('add',17.7);press('add',23.9);
+ // field text (B)
+ const f=document.getElementById('fld');const reloaded=t>=24.7;
+ f.textContent=reloaded?'':typed(L1,t,21.3,23.3);f.className=(t>=21.2&&!reloaded)?'f':'';
+ // reload flash
+ const fl=t>=24.5&&t<24.95;document.getElementById('flash').style.opacity=fl?(t<24.7?seg(t,24.5,24.7):1-seg(t,24.7,24.95)):0;
+ document.getElementById('load').style.width=(t>=24.5&&t<25.1?clamp((t-24.5)/0.5,0,1)*1280:0)+'px';
+ const sc=t>=21?0:sy; if(t>=21)ins.style.transform='translateY(-0px)';
+ cursor(t,[{t:0,x:1100,y:420},{t:13.2,x:1100,y:420},{t:13.95,x:130,y:70},{t:14.0,x:130,y:70,tap:1},{t:15.4,x:130,y:70},{t:17.6,x:300,y:665},{t:17.7,x:300,y:665,tap:1},{t:19,x:300,y:665},{t:21.0,x:900,y:665},{t:21.2,x:900,y:665,tap:1},{t:23.7,x:900,y:665},{t:23.85,x:90+190,y:664},{t:23.9,x:280,y:664,tap:1},{t:29,x:280,y:664}]);
+};
+</script>
