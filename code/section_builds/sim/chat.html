@@ -30,17 +30,18 @@ body{background:radial-gradient(1200px 700px at 70% -10%,#1b2140 0,#0b0e1a 60%)}
 <div id=box><span id=bt class=ph>اكتب طلبك...</span></div><div id=send></div>
 <img id=cur src=cur.svg><div id=rips></div>
 <script src=lib.js></script><script>
-const P={e1:{p:'اعمل موقع تعليمي للطلاب',c:'موقع تعليمي للطلاب'}};
+const P={e1:{p:'اعمل موقع تعليمي للطلاب',c:'موقع تعليمي للطلاب',a:0.2,b:3.4,s:5.0},e2:{p:'اعمل لي موقع مذاكرة بالعربي للطلاب. الطالب يقدر يسجل دخول بإيميله، ويضيف دروس، والموقع يشرح له الدرس بالذكاء الاصطناعي ويلخصه، ويعمل له اختبارات وبطاقات مذاكرة. الموقع يكون شكله حلو وشغال كويس على الموبايل.',c:'موقع مذاكرة بالعربي',a:0.3,b:11.0,s:11.5}};
 const K=P[(location.hash||'#e1').slice(1)]||P.e1;
 window.render=function(t){
+ const a=K.a,b=K.b,s=K.s,d=s-5.0;if(K.p.length>60){document.getElementById('box').style.height='170px';document.getElementById('box').style.fontSize='24px';document.getElementById('box').style.lineHeight='1.5';document.getElementById('bt').style.whiteSpace='normal';document.getElementById('send').style.bottom='90px'}
  // 0.6-1.0 click box, typing 1.2-4.2, send tap 4.7, answer 5.4+
- const tx=typed(K.p,t,0.2,3.4);
- const bt=document.getElementById('bt');bt.className=tx&&t<5.0?'':'ph';bt.textContent=t<5.0?(tx||'اكتب طلبك...'):'اكتب طلبك...';
- document.getElementById('send').style.background=t>3.4&&t<5.0?'linear-gradient(135deg,#ff8a3d,#e8601c)':'#2a3260';
- const m1=document.getElementById('m1');const k=seg(t,5.0,5.4);m1.style.opacity=k;m1.style.transform=`translateY(${12*(1-k)}px)`;document.getElementById('ut').textContent=K.p;
- const m2=document.getElementById('m2');m2.style.opacity=seg(t,5.5,5.8);
- [5.9,6.5,7.1,7.7].forEach((a,i)=>{const s=document.getElementById('s'+(i+1));s.style.opacity=seg(t,a,a+0.3);s.querySelector('.chk').className='chk'+(t>a+0.5?' ok':'')});
- const c=document.getElementById('card');c.style.opacity=seg(t,8.3,8.6);document.getElementById('ct').textContent=K.c+'  •  جاهز';
- cursor(t,[{t:0,x:900,y:520},{t:0.3,x:520,y:640},{t:3.4,x:520,y:640},{t:4.6,x:172,y:660},{t:5.0,x:172,y:660,tap:1},{t:9,x:172,y:660}].map(p=>Object.assign({},p)));
+ const tx=typed(K.p,t,a,b);
+ const bt=document.getElementById('bt');bt.className=tx&&t<s?'':'ph';bt.textContent=t<s?(tx||'اكتب طلبك...'):'اكتب طلبك...';
+ document.getElementById('send').style.background=t>b&&t<s?'linear-gradient(135deg,#ff8a3d,#e8601c)':'#2a3260';
+ const m1=document.getElementById('m1');const k=seg(t,s,s+0.4);m1.style.opacity=k;m1.style.transform=`translateY(${12*(1-k)}px)`;document.getElementById('ut').textContent=K.p;document.getElementById('ut').style.fontSize=K.p.length>60?'22px':'25px';
+ const m2=document.getElementById('m2');m2.style.opacity=seg(t,s+0.5,s+0.8);
+ [s+0.9,s+1.5,s+2.1,s+2.7].forEach((a,i)=>{const s=document.getElementById('s'+(i+1));s.style.opacity=seg(t,a,a+0.3);s.querySelector('.chk').className='chk'+(t>a+0.5?' ok':'')});
+ const c=document.getElementById('card');c.style.opacity=seg(t,s+3.3,s+3.6);document.getElementById('ct').textContent=K.c+'  •  جاهز';
+ cursor(t,[{t:0,x:900,y:520},{t:0.2,x:520,y:640},{t:b,x:520,y:640},{t:s-0.4,x:172,y:660},{t:s,x:172,y:660,tap:1},{t:s+9,x:172,y:660}].map(p=>Object.assign({},p)));
 };
 </script>

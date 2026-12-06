@@ -1,0 +1,56 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<style>
+body{background:#f4f7fc;color:#1b2340}
+#chrome{position:absolute;top:0;left:0;right:0;height:44px;background:#e9ecf3;border-bottom:1px solid #cfd5e4;direction:ltr;display:flex;align-items:center;padding:0 14px;gap:10px}
+.d{width:12px;height:12px;border-radius:50%;background:#c3c9da}
+#url{margin-left:20px;background:#fff;border-radius:16px;height:28px;width:520px;font:15px/28px sans-serif;color:#4a5370;padding:0 14px}
+#pg{position:absolute;top:44px;left:0;width:1280px;height:676px;overflow:hidden}
+#nav{position:absolute;left:0;right:0;top:0;height:70px;background:#fff;box-shadow:0 1px 8px #1b234012;display:flex;align-items:center;padding:0 48px;gap:20px;font-size:21px}
+#logo{font-size:30px;font-weight:700;color:#3b6cff;margin-left:30px}
+.tab{padding:8px 20px;border-radius:20px;color:#46506f}.tab.on{background:#eef2ff;color:#3b6cff}
+#usr{position:absolute;left:48px;top:16px;height:38px;padding:0 18px;border-radius:19px;background:#eefaf3;color:#1b8a4e;font-size:19px;line-height:38px;opacity:0}
+.page{position:absolute;left:0;right:0;top:70px;bottom:0;opacity:0}
+.box{position:absolute;background:#fff;border-radius:22px;box-shadow:0 8px 24px #1b234014}
+.f{position:absolute;height:54px;border:2px solid #d4dbf0;border-radius:14px;padding:0 16px;line-height:50px;font-size:22px;color:#17204a;background:#fff}
+.f.on{border-color:#3b6cff}
+.bt{position:absolute;height:54px;border-radius:14px;background:#3b6cff;color:#fff;font-size:22px;line-height:54px;text-align:center}
+.bt.o{background:linear-gradient(135deg,#ff8a3d,#e8601c)}
+h2{font-size:34px;color:#17204a}
+.press{transform:scale(.96)}
+.opt{position:absolute;left:380px;right:380px;height:60px;border:2px solid #d4dbf0;border-radius:14px;background:#fff;font-size:23px;line-height:56px;padding:0 20px}
+.opt.ok{background:#e9f8ef;border-color:#2fb36b;color:#1b8a4e}
+.card3{position:absolute;left:430px;width:420px;top:130px;height:260px;border-radius:26px;background:linear-gradient(135deg,#3b6cff,#8a5cff);color:#fff;font-size:38px;text-align:center;line-height:260px;box-shadow:0 20px 50px #3b6cff55}
+</style>
+<div id=chrome><i class=d></i><i class=d></i><i class=d></i><div id=url>localhost:3000</div></div>
+<div id=pg>
+ <div id=nav><span id=logo>مذاكرة</span><span class="tab" id=t1>الدروس</span><span class="tab" id=t2>الاختبارات</span><span class="tab" id=t3>البطاقات</span><div id=usr>سارة</div></div>
+ <div class=page id=p0><div class=box style="left:380px;right:380px;top:50px;height:500px"></div>
+  <h2 style="position:absolute;right:420px;top:80px">تسجيل الدخول</h2>
+  <div class=f id=em style="left:420px;right:420px;top:190px;direction:ltr;text-align:left"></div>
+  <div class=f style="left:420px;right:420px;top:270px;direction:ltr;text-align:left;color:#9aa4c8">••••••••</div>
+  <div class="bt" id=go style="left:420px;right:420px;top:370px">دخول</div></div>
+ <div class=page id=p1>
+  <h2 style="position:absolute;right:90px;top:30px">دروسي</h2>
+  <div class=box style="right:90px;top:100px;width:520px;height:110px;padding:22px 28px;font-size:26px">الفيزياء: الحركة<br><span style="font-size:19px;color:#6b7497">اتضاف النهارده</span></div>
+  <div class=box style="right:90px;top:230px;width:520px;height:110px;padding:22px 28px;font-size:26px">الكيمياء: الذرات<br><span style="font-size:19px;color:#6b7497">اتضاف امبارح</span></div>
+  <div class=box style="left:90px;top:100px;width:520px;height:240px;padding:22px 28px;font-size:25px;line-height:1.7"><b>ملخص الـ AI</b><br>الحركة هي تغيّر مكان الجسم مع الزمن.</div>
+  <div class="bt o" style="left:90px;top:380px;width:240px">اشرح لي الدرس</div></div>
+ <div class=page id=p2><h2 style="position:absolute;right:380px;top:30px">اختبار الفيزياء</h2>
+  <div class=box style="left:340px;right:340px;top:100px;height:90px;padding:24px;font-size:28px">إيه وحدة قياس السرعة؟</div>
+  <div class=opt id=o1 style="top:215px">متر</div><div class=opt id=o2 style="top:295px">متر لكل ثانية</div><div class=opt id=o3 style="top:375px">كيلوجرام</div><div class=opt id=o4 style="top:455px">ثانية</div></div>
+ <div class=page id=p3><h2 style="position:absolute;right:380px;top:30px">بطاقات المذاكرة</h2><div class=card3 id=fc>السرعة؟</div></div>
+</div>
+<img id=cur src=cur.svg><div id=rips></div>
+<script src=lib.js></script><script>
+const pg=(t)=>t<4.2?0:t<7.2?1:t<10.4?2:3;
+window.render=function(t){
+ const p=pg(t);for(let i=0;i<4;i++){const e=document.getElementById('p'+i);e.style.opacity=(i==p)?1:0}
+ [1,2,3].forEach(i=>document.getElementById('t'+i).className='tab'+(p==i||(i==1&&p==0)?'':'')+((p==i)?' on':''));
+ document.getElementById('usr').style.opacity=p>0?1:0;
+ document.getElementById('em').textContent=typed('sara@mail.com',t,0.8,2.4);document.getElementById('em').className='f'+(t>0.6&&t<2.6?' on':'');
+ document.getElementById('go').className='bt'+((t>3.5&&t<3.65)?' press':'');
+ const ok=t>9.2;document.getElementById('o2').className='opt'+(ok?' ok':'');document.getElementById('o2').textContent=ok?'متر لكل ثانية  ✓  إجابة صحيحة':'متر لكل ثانية';
+ const fc=document.getElementById('fc');const fl=t>12.2;fc.textContent=fl?'متر لكل ثانية':'السرعة؟';fc.style.transform=`rotateY(${t>12.2&&t<12.5?(12.5-t)*0:0}deg)`;
+ cursor(t,[{t:0,x:900,y:600},{t:0.6,x:640,y:220},{t:2.6,x:640,y:220},{t:3.4,x:640,y:405},{t:3.5,x:640,y:405,tap:1},{t:5.2,x:640,y:405},{t:6.0,x:760,y:300},{t:6.2,x:1100,y:34},{t:6.3,x:1100,y:34,tap:1},{t:8.6,x:700,y:370},{t:9.1,x:700,y:370},{t:9.2,x:700,y:370,tap:1},{t:10.8,x:700,y:370},{t:11.4,x:760,y:280},{t:12.1,x:760,y:280},{t:12.2,x:760,y:280,tap:1},{t:14,x:760,y:280}]);
+};
+</script>

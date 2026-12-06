@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<style>
+body{background:#10142a}
+.win{position:absolute;top:70px;width:600px;height:580px;background:#f4f7fc;border-radius:18px;box-shadow:0 20px 60px #0008;overflow:hidden;color:#17204a}
+.bar{height:64px;background:#fff;box-shadow:0 1px 8px #0001;padding:0 22px;line-height:64px;font-size:26px;display:flex;justify-content:space-between;direction:rtl}
+.usr{background:#eefaf3;color:#1b8a4e;padding:0 16px;border-radius:18px;font-size:20px;height:36px;line-height:36px;margin-top:14px}
+.it{position:absolute;right:30px;width:540px;height:88px;background:#fff;border-radius:18px;box-shadow:0 6px 18px #1b23400f;padding:18px 24px;font-size:25px;opacity:0}
+.it.bad{outline:3px solid #ff2d3d;background:#fff1f2}
+.it small{display:block;font-size:17px;color:#6b7497;margin-top:2px}
+#lab1,#lab2{position:absolute;top:18px;width:600px;text-align:center;color:#fff;font-size:30px}
+#warn{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#ff5a66;font-size:34px;opacity:0}
+</style>
+<div id=lab1 style="left:40px">حساب سارة</div><div id=lab2 style="left:640px">حساب أحمد</div>
+<div class=win style="left:40px"><div class=bar><span>دروسي</span><span class=usr>سارة</span></div>
+ <div class=it id=a1 style="top:90px">الفيزياء: الحركة<small>سارة</small></div><div class=it id=a2 style="top:200px">الكيمياء: الذرات<small>سارة</small></div></div>
+<div class=win style="left:640px"><div class=bar><span>دروسي</span><span class=usr>أحمد</span></div>
+ <div class=it id=b1 style="top:90px">الرياضيات: الكسور<small>أحمد</small></div>
+ <div class="it bad" id=b2 style="top:200px">الفيزياء: الحركة<small>دروس سارة!</small></div>
+ <div class="it bad" id=b3 style="top:310px">الكيمياء: الذرات<small>دروس سارة!</small></div></div>
+<div id=warn>بياناتهم مش مفصولة عن بعض</div>
+<script src=lib.js></script><script>
+window.render=function(t){
+ const f=(id,a)=>document.getElementById(id).style.opacity=seg(t,a,a+0.4);
+ f('a1',0.3);f('a2',0.7);f('b1',1.2);f('b2',2.6);f('b3',3.2);
+ document.getElementById('warn').style.opacity=seg(t,4.2,4.6);
+};
+</script>

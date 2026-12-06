@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<style>
+#left{position:absolute;left:0;top:0;width:1280px;height:720px;background:#f4f7fc}
+.q{position:absolute;right:140px;top:110px;width:520px;height:90px;background:#fff;border-radius:22px;box-shadow:0 8px 24px #1b234014;padding:24px;font-size:28px;color:#1b2340}
+.o{position:absolute;right:140px;width:520px;height:58px;border:2px solid #d4dbf0;border-radius:14px;background:#fff;color:#1b2340;font-size:22px;line-height:54px;padding:0 20px}
+#menu{position:absolute;width:230px;background:#fff;border-radius:10px;box-shadow:0 8px 30px #0003;direction:rtl;font-size:20px;color:#222;padding:6px 0;opacity:0}
+#menu div{padding:9px 18px}#menu .h{background:#e6ecff}
+#dt{position:absolute;left:0;top:0;width:700px;height:720px;background:#1b1e2c;border-right:2px solid #333b5c;direction:ltr;color:#cfd5f0;font:20px/1.55 monospace;transform:translateX(-700px)}
+#tabs{height:46px;background:#232738;display:flex;gap:6px;padding:8px 10px;font:17px sans-serif;color:#8d96bb}
+#tabs span{padding:6px 14px;border-radius:8px}#tabs .on{background:#323859;color:#fff}
+#code{padding:18px 20px;white-space:pre}
+.k{color:#ff8a3d}.s{color:#9fe0a8}.n{color:#82aaff}
+.hl{background:#ff2d3d44;outline:2px solid #ff2d3d;border-radius:4px;padding:0 3px;color:#fff}
+#tag{position:absolute;left:720px;top:210px;font-size:34px;color:#ff4d5a;opacity:0;direction:rtl}
+</style>
+<div id=left><div class=q>إيه وحدة قياس السرعة؟</div><div class=o style="top:230px">متر</div><div class=o style="top:306px">متر لكل ثانية</div><div class=o style="top:382px">كيلوجرام</div><div class=o style="top:458px">ثانية</div></div>
+<div id=menu><div>رجوع</div><div>تحديث</div><div class=h id=ins>فحص</div></div>
+<div id=dt><div id=tabs><span>Elements</span><span class=on>Sources</span><span>Network</span></div><div id=code></div></div>
+<div id=tag>الإجابات ظاهرة!</div>
+<img id=cur src=cur.svg><div id=rips></div>
+<script src=lib.js></script><script>
+const lines=[
+'<span class=k>const</span> quiz = [',
+'  {',
+'    q: <span class=s>"إيه وحدة قياس السرعة؟"</span>,',
+'    options: [<span class=s>"متر"</span>, <span class=s>"متر لكل ثانية"</span>,',
+'              <span class=s>"كيلوجرام"</span>, <span class=s>"ثانية"</span>],',
+'    <span class=hl id=hl1>answer: <span class=n>1</span></span>',
+'  },',
+'  {',
+'    q: <span class=s>"الجسم الساكن سرعته؟"</span>,',
+'    options: [<span class=s>"صفر"</span>, <span class=s>"١٠"</span>, <span class=s>"٥٠"</span>],',
+'    <span class=hl id=hl2>answer: <span class=n>0</span></span>',
+'  },',
+']'];
+document.getElementById('code').innerHTML=lines.join('\n');
+window.render=function(t){
+ const m=document.getElementById('menu');m.style.left='700px';m.style.top='300px';m.style.opacity=(t>1.2&&t<2.7)?1:0;
+ document.getElementById('ins').className=t>2.2?'h':'';
+ const k=seg(t,2.7,3.4);document.getElementById('dt').style.transform=`translateX(${-700*(1-k)}px)`;
+ document.getElementById('left').style.left=(700*k)+'px';document.getElementById('left').style.width='1280px';
+ const h=(i)=>{const e=document.getElementById('hl'+i);const a=i==1?4.8:5.8;e.style.background=t>a?'#ff2d3d55':'transparent';e.style.outline=t>a?'2px solid #ff2d3d':'none'};h(1);h(2);
+ document.getElementById('tag').style.opacity=seg(t,5.0,5.4);
+ cursor(t,[{t:0,x:1000,y:600},{t:1.0,x:700,y:300},{t:1.2,x:700,y:300,tap:1},{t:2.0,x:760,y:340},{t:2.4,x:770,y:350},{t:2.5,x:770,y:350,tap:1},{t:4,x:300,y:300},{t:9,x:300,y:300}]);
+};
+</script>

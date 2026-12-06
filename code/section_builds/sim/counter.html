@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<style>
+body{background:radial-gradient(1000px 600px at 50% 0,#1b2140,#0b0e1a)}
+#n{position:absolute;left:0;right:0;top:60px;text-align:center;color:#fff;font-size:150px;font-weight:700;direction:ltr}
+#l{position:absolute;left:0;right:0;top:28px;text-align:center;color:#a9b2da;font-size:30px}
+#bw{position:absolute;left:240px;right:240px;top:580px;height:34px;border-radius:17px;background:#1a2040}
+#b{height:34px;border-radius:17px;background:linear-gradient(90deg,#ff8a3d,#e8601c);width:100%}
+#bl{position:absolute;left:0;right:0;top:628px;text-align:center;color:#a9b2da;font-size:26px}
+#z{position:absolute;left:0;right:0;top:672px;text-align:center;color:#ff4d5a;font-size:34px;opacity:0}
+</style>
+<div id=l>طلبات الـ AI</div><div id=n>0</div><div id=bw><div id=b></div></div><div id=bl>الرصيد المخصص للـ AI</div><div id=z>الرصيد خلص!</div>
+<script src=lib.js></script><script>
+window.render=function(t){
+ const k=clamp((t-2)/8.5,0,1);const v=Math.floor(Math.pow(k,1.6)*48000);
+ document.getElementById('n').textContent=v.toLocaleString('en');
+ document.getElementById('b').style.width=(100*(1-k))+'%';
+ document.getElementById('b').style.background=k>0.85?'#ff2d3d':'linear-gradient(90deg,#ff8a3d,#e8601c)';
+ document.getElementById('z').style.opacity=seg(t,10.6,11.0);
+};
+</script>
