@@ -6,6 +6,11 @@ src_top=src_top.replace("direction='rtl',language='ar'","direction=('rtl' if any
 exec(src_top)
 from PIL import Image,ImageDraw,ImageFilter
 import numpy as np
+YTL=Image.open('/tmp/b/logos/yt/yt-icon.png').convert('RGBA')
+THUMB_ON=Image.open('/tmp/b/logos/yt/thumb-navy.png').convert('RGBA')
+THUMB_OFF=Image.open('/tmp/b/logos/yt/thumb-white.png').convert('RGBA')
+BELL_ON=Image.open('/tmp/b/logos/yt/bell-navy.png').convert('RGBA')
+BELL_OFF=Image.open('/tmp/b/logos/yt/bell-gray.png').convert('RGBA')
 OUT=sys.argv[1]
 B='/tmp/b/';O=B+'s18/b/';os.makedirs(O,exist_ok=True)
 WAVS=sorted(glob.glob('/downloads/speech-20261207-153[89]*.wav'))
@@ -92,29 +97,37 @@ def recapbg(path,st):
     L.save(path)
 def ctabg(path,stage):
     L=Image.new('RGBA',(W,H),(14,17,30,255));d=ImageDraw.Draw(L)
-    # MCV brand: dark bg, orange accents, rounded drawn buttons. Like / Follow / Subscribe / Bell (+Share at stage 5)
+    # REAL assets: YouTube logo (official brand SVG via Wikimedia Commons), Google Material thumb_up/notifications icons
+    lg=YTL.resize((140,96),Image.LANCZOS)
+    L.alpha_composite(lg,(int(W/2)-70,600))
     xs=[1010,760,510,260];labs=['لايك','فولو','اشتراك',''];wd=200;y=470
     for i,x in enumerate(xs):
         on=(stage>=i+1)
+        if i==2:  # real YouTube subscribe button: white rounded pill, turns red when activated
+            fill=(230,33,23,255) if on else (241,241,241,255)
+            tcol=(WHT if on else (15,15,15))
+            d.rounded_rectangle((x-wd/2,y-55,x+wd/2,y+55),55,fill=fill)
+            L.alpha_composite(txt_layer(labs[i],36,tcol,x,y+2,maxw=160,glow=False))
+            continue
         fill=ORG+(255,) if on else (24,28,46,255)
         ol=ORG+(255,) if on else (60,66,92,255)
         d.rounded_rectangle((x-wd/2,y-55,x+wd/2,y+55),20,fill=fill,outline=ol,width=4 if on else 2)
-        col=(20,20,30) if on else (WHT if on else (110,116,140))
         icx=x-58
-        if i==0:  # thumbs up
-            d.rounded_rectangle((icx-8,y-12,icx+2,y+14),3,fill=col+(255,))
-            d.polygon([(icx+4,y+14),(icx+4,y-2),(icx+12,y-14),(icx+20,y-14),(icx+16,y-2),(icx+30,y-2),(icx+30,y+8),(icx+22,y+14)],fill=col+(255,))
-        elif i==1:  # follow: person + plus
+        if i==0:  # real Material thumb_up icon
+            ic=(THUMB_ON if on else THUMB_OFF).resize((54,54),Image.LANCZOS)
+            L.alpha_composite(ic,(int(icx-27),int(y-27)))
+        elif i==1:  # follow: drawn person+ (no official asset exists for follow)
+            col=(20,20,30) if on else (110,116,140)
             d.ellipse((icx-6,y-22,icx+10,y-6),fill=col+(255,));d.arc((icx-14,y-2,icx+18,y+30),180,360,fill=col+(255,),width=6)
             d.line((icx+28,y-8,icx+28,y+8),fill=col+(255,),width=5);d.line((icx+20,y,icx+36,y),fill=col+(255,),width=5)
-        elif i==3:  # bell
-            d.arc((icx-14,y-16,icx+18,y+12),180,360,fill=col+(255,),width=6)
-            d.line((icx-16,y+12,icx+20,y+12),fill=col+(255,),width=6)
-            d.ellipse((icx-2,y+16,icx+6,y+24),fill=col+(255,))
+        elif i==3:  # real Material notifications bell icon
+            ic=(BELL_ON if on else BELL_OFF).resize((54,54),Image.LANCZOS)
+            L.alpha_composite(ic,(int(icx-27),int(y-27)))
             if stage>=4:  # activated: ringing arcs
-                d.arc((icx-26,y-26,icx+30,y+22),140,220,fill=ORG+(255,) if not on else (20,20,30,255),width=4)
-                d.arc((icx-26,y-26,icx+30,y+22),-40,40,fill=ORG+(255,) if not on else (20,20,30,255),width=4)
-        if labs[i]: L.alpha_composite(txt_layer(labs[i],34,col,x+22,y+2,maxw=120,glow=False))
+                ac=(20,20,30,255) if on else ORG+(255,)
+                d.arc((icx-32,y-32,icx+36,y+28),140,220,fill=ac,width=4)
+                d.arc((icx-32,y-32,icx+36,y+28),-40,40,fill=ac,width=4)
+        if labs[i]: L.alpha_composite(txt_layer(labs[i],34,(20,20,30) if on else (110,116,140),x+22,y+2,maxw=120,glow=False))
     if stage>=5:  # share chip appears
         x=60+50
         d.rounded_rectangle((x-30,y-55,x+180,y+55),20,fill=(24,28,46,255),outline=ORG+(255,),width=4)
