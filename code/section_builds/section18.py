@@ -14,6 +14,7 @@ WAVS[8]='/downloads/speech-20261207-154808-b3a4d70a.wav'
 LEAD=0.2
 def RC(t,c,lit,cur=None):return dict(t=t,cap=c,kind='recap',lit=lit,cur=cur)
 def DK(t,c):return dict(t=t,cap=c,kind='dark',lit=[],cur=None)
+def CT(t,c,stages):return dict(t=t,cap=c,kind='cta',lit=[],cur=None,stages=stages)
 # icon order in the recap grid
 IC=['موقع','AI','برومبت','Agent','API','مفتاح','GitHub','قاعدة بيانات','Vercel','توكن','مراجعة']
 CARDS=[
@@ -25,7 +26,7 @@ CARDS=[
  [RC(0,('Vercel','بيفتح الموقع للناس'),['AI','برومبت','موقع','Agent','API','مفتاح','GitHub','قاعدة بيانات','Vercel'],'Vercel'),RC(2.6,('التوكن','بطاقة دخول محدودة'),['AI','برومبت','موقع','Agent','API','مفتاح','GitHub','قاعدة بيانات','Vercel','توكن'],'توكن')],
  [RC(0,('أهم حاجة','الـ AI بيغلط'),['AI','برومبت','موقع','Agent','API','مفتاح','GitHub','قاعدة بيانات','Vercel','توكن'],None),RC(2.4,('إنت اللي','بتراجع'),['AI','برومبت','موقع','Agent','API','مفتاح','GitHub','قاعدة بيانات','Vercel','توكن','مراجعة'],'مراجعة'),RC(4.8,('افتح الرابط، دوس','جرّب بحسابين'),IC,'مراجعة')],
  [RC(0,('الجملة اللي','تخرج بيها من الفيديو'),IC,None),RC(2.2,('الـ AI بيمشي','على اللي بتكتبه'),IC,None),RC(4.6,('مش على اللي','في دماغك'),IC,None),RC(6.4,('اكتب بوضوح','وراجع بعينك'),IC,None)],
- [DK(0,('كل الروابط اللي استخدمناها','في الوصف')),DK(3.4,('ماتنساش','اللايك والفولو والاشتراك')),DK(6.8,('ابعت الفيديو لغيرك','يمكن يفيده')),DK(9.2,('الأجزاء الجاية','بإذن الله'))],
+ [DK(0,('كل الروابط اللي استخدمناها','في الوصف')),CT(3.4,('ماتنساش','اللايك والفولو والاشتراك'),[1,2,3,4]),CT(6.8,('ابعت الفيديو لغيرك','يمكن يفيده'),[5]),CT(9.2,('الأجزاء الجاية','بإذن الله'),[5])],
 ]
 def txt_layer_halo(s_,sz,col,cx,cy,maxw,glow):
     L0=txt_layer(s_,sz,col,cx,cy,maxw=maxw,glow=False)
@@ -89,6 +90,39 @@ def recapbg(path,st):
             ic_draw(d,L,name,x,y-16,col)
             L.alpha_composite(txt_layer(name,30,col,x,y+32,maxw=wd-16,glow=False))
     L.save(path)
+def ctabg(path,stage):
+    L=Image.new('RGBA',(W,H),(14,17,30,255));d=ImageDraw.Draw(L)
+    # MCV brand: dark bg, orange accents, rounded drawn buttons. Like / Follow / Subscribe / Bell (+Share at stage 5)
+    xs=[1010,760,510,260];labs=['لايك','فولو','اشتراك',''];wd=200;y=470
+    for i,x in enumerate(xs):
+        on=(stage>=i+1)
+        fill=ORG+(255,) if on else (24,28,46,255)
+        ol=ORG+(255,) if on else (60,66,92,255)
+        d.rounded_rectangle((x-wd/2,y-55,x+wd/2,y+55),20,fill=fill,outline=ol,width=4 if on else 2)
+        col=(20,20,30) if on else (WHT if on else (110,116,140))
+        icx=x-58
+        if i==0:  # thumbs up
+            d.rounded_rectangle((icx-8,y-12,icx+2,y+14),3,fill=col+(255,))
+            d.polygon([(icx+4,y+14),(icx+4,y-2),(icx+12,y-14),(icx+20,y-14),(icx+16,y-2),(icx+30,y-2),(icx+30,y+8),(icx+22,y+14)],fill=col+(255,))
+        elif i==1:  # follow: person + plus
+            d.ellipse((icx-6,y-22,icx+10,y-6),fill=col+(255,));d.arc((icx-14,y-2,icx+18,y+30),180,360,fill=col+(255,),width=6)
+            d.line((icx+28,y-8,icx+28,y+8),fill=col+(255,),width=5);d.line((icx+20,y,icx+36,y),fill=col+(255,),width=5)
+        elif i==3:  # bell
+            d.arc((icx-14,y-16,icx+18,y+12),180,360,fill=col+(255,),width=6)
+            d.line((icx-16,y+12,icx+20,y+12),fill=col+(255,),width=6)
+            d.ellipse((icx-2,y+16,icx+6,y+24),fill=col+(255,))
+            if stage>=4:  # activated: ringing arcs
+                d.arc((icx-26,y-26,icx+30,y+22),140,220,fill=ORG+(255,) if not on else (20,20,30,255),width=4)
+                d.arc((icx-26,y-26,icx+30,y+22),-40,40,fill=ORG+(255,) if not on else (20,20,30,255),width=4)
+        if labs[i]: L.alpha_composite(txt_layer(labs[i],34,col,x+22,y+2,maxw=120,glow=False))
+    if stage>=5:  # share chip appears
+        x=60+50
+        d.rounded_rectangle((x-30,y-55,x+180,y+55),20,fill=(24,28,46,255),outline=ORG+(255,),width=4)
+        d.polygon([(x+28,y-14),(x+66,y),(x+28,y+14)],outline=ORG+(255,))
+        d.line((x+28,y,x-2,y),fill=ORG+(255,),width=6)
+        d.polygon([(x+66,y-16),(x+94,y),(x+66,y+16)],fill=ORG+(255,))
+        L.alpha_composite(txt_layer('شير',34,WHT,x+130,y+2,maxw=90,glow=False))
+    L.save(path)
 def darkbg(path,states=None):
     L=Image.new('RGBA',(W,H),(14,17,30,255));L.save(path)
 pieces=[];events=[];T=0.0;twavs=[]
@@ -105,9 +139,23 @@ for j,p in enumerate(pieces):
     if os.path.exists(out+'.ok'):continue
     a=O+'a%02d.png'%j;b=O+'b%02d.png'%j
     if p['kind']=='recap': recapbg(O+'bg%02d.png'%j,(p['lit'],p['cur']))
+    elif p['kind']=='cta':
+        stages=p['stages']
+        if len(stages)>1:
+            for q,st_ in enumerate(stages): ctabg(O+'ct%02d_%d.png'%(j,q),st_)
+            seg=d/len(stages)
+            with open(O+'cl%02d.txt'%j,'w') as f:
+                for q in range(len(stages)):
+                    f.write(f"file '{O}ct{j:02d}_{q}.png'\nduration {seg:.3f}\n")
+                f.write(f"file '{O}ct{j:02d}_{len(stages)-1}.png'\n")
+            bs=O+'bs%02d.mp4'%j
+            subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',O+'cl%02d.txt'%j,'-vf','fps=30,format=yuv420p','-t',f"{d:.3f}",'-c:v','libx264','-crf','24',bs],check=True)
+        else:
+            ctabg(O+'bg%02d.png'%j,stages[0])
     else: darkbg(O+'bg%02d.png'%j)
-    bs=O+'bs%02d.mp4'%j
-    subprocess.run(['ffmpeg','-v','error','-y','-loop','1','-framerate','30','-t',f"{d:.3f}",'-i',O+'bg%02d.png'%j,'-c:v','libx264','-crf','24','-pix_fmt','yuv420p',bs],check=True)
+    if not (p['kind']=='cta' and len(p['stages'])>1):
+        bs=O+'bs%02d.mp4'%j
+        subprocess.run(['ffmpeg','-v','error','-y','-loop','1','-framerate','30','-t',f"{d:.3f}",'-i',O+'bg%02d.png'%j,'-c:v','libx264','-crf','24','-pix_fmt','yuv420p',bs],check=True)
     if p['cap'][1]:
         txt_layer_halo(p['cap'][0],54,WHT,640,150,1000,False).save(a)
         txt_layer_halo(p['cap'][1],100,ORG,640,290,1100,True).save(b)
