@@ -5,3 +5,4 @@ Section 6: 33324, 13179, 35896, 1728, 49125 (24193 downloaded, not used)
 Sections 0-3: see scripts/section0.py ... section3.py (clip IDs are in each file).
 SFX: Mixkit 1133 "Camera shutter hard click" at 0.5 volume.
 Section 8: 4010 (construction aerial), 1439 (blueprints).
+Section 9: 1523 (dripping faucet), 49023 and 49024 (plumber installations), 3891 (water from tap).
