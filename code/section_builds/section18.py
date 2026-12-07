@@ -10,6 +10,7 @@ OUT=sys.argv[1]
 B='/tmp/b/';O=B+'s18/b/';os.makedirs(O,exist_ok=True)
 WAVS=sorted(glob.glob('/downloads/speech-20261207-153[89]*.wav'))
 assert len(WAVS)==9,WAVS
+WAVS[8]='/downloads/speech-20261207-154808-b3a4d70a.wav'
 LEAD=0.2
 def RC(t,c,lit,cur=None):return dict(t=t,cap=c,kind='recap',lit=lit,cur=cur)
 def DK(t,c):return dict(t=t,cap=c,kind='dark',lit=[],cur=None)
@@ -24,7 +25,7 @@ CARDS=[
  [RC(0,('Vercel','بيفتح الموقع للناس'),['AI','برومبت','موقع','Agent','API','مفتاح','GitHub','قاعدة بيانات','Vercel'],'Vercel'),RC(2.6,('التوكن','بطاقة دخول محدودة'),['AI','برومبت','موقع','Agent','API','مفتاح','GitHub','قاعدة بيانات','Vercel','توكن'],'توكن')],
  [RC(0,('أهم حاجة','الـ AI بيغلط'),['AI','برومبت','موقع','Agent','API','مفتاح','GitHub','قاعدة بيانات','Vercel','توكن'],None),RC(2.4,('إنت اللي','بتراجع'),['AI','برومبت','موقع','Agent','API','مفتاح','GitHub','قاعدة بيانات','Vercel','توكن','مراجعة'],'مراجعة'),RC(4.8,('افتح الرابط، دوس','جرّب بحسابين'),IC,'مراجعة')],
  [RC(0,('الجملة اللي','تخرج بيها من الفيديو'),IC,None),RC(2.2,('الـ AI بيمشي','على اللي بتكتبه'),IC,None),RC(4.6,('مش على اللي','في دماغك'),IC,None),RC(6.4,('اكتب بوضوح','وراجع بعينك'),IC,None)],
- [DK(0,('لو الفيديو ده فادك','')),DK(1.9,('ابعته لحد','كان في مكانك'))],
+ [DK(0,('كل الروابط اللي استخدمناها','في الوصف')),DK(3.4,('ماتنساش','اللايك والفولو والاشتراك')),DK(6.8,('ابعت الفيديو لغيرك','يمكن يفيده')),DK(9.2,('الأجزاء الجاية','بإذن الله'))],
 ]
 def txt_layer_halo(s_,sz,col,cx,cy,maxw,glow):
     L0=txt_layer(s_,sz,col,cx,cy,maxw=maxw,glow=False)
