@@ -66,3 +66,5 @@ jobs:
           name: Algieba
           path: Algieba.wav
           retention-days: 3
+
+# Retry after repository visibility change.
