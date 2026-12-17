@@ -1,39 +1,67 @@
-name: MCV Algieba sample
+name: MCV Algieba CLI sample
 on:
   push:
     branches: ['mcv/algieba-sample-1218']
     paths: ['.github/workflows/algieba-sample.yml']
-permissions: {}
+permissions:
+  contents: read
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
-      - name: Generate Saudi Arabic sample
+      - name: Generate sample with curl
         env:
-          KEY: ${{ secrets.GEMINI_API_KEY }}
-        shell: python
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: bash
         run: |
-          import os, json, urllib.request, urllib.error, base64, wave, pathlib
-          key=os.getenv("KEY","").strip()
-          if not key: raise SystemExit("Missing GEMINI_API_KEY repository secret")
-          text="قد فتحت جوّالك، ونسيت وش كنت تبي؟ تخيّل إنّك بتضبط المنبّه، وفجأة توصلك رسالة. تردّ، وتشوف مقطع، وبعد عشر دقايق تقفّل الجوّال وتنام. لحظة! ضبطت المنبّه؟"
-          style="One male Saudi Arabian narrator, authentic colloquial Saudi Gulf dialect. Warm deep resonant relaxed voice, intimate documentary storytelling. Conversational pace. Short suspenseful pause before the last question. No music."
-          data={"model":"gemini-3.8-flash-tts","input":[{"type":"user_input","content":[{"type":"text","text":text,"annotations":[{"type":"speech_metadata","style":style}]}]}],"response_format":{"type":"audio"},"generation_config":{"speech_config":[{"voice":"Algieba"}]}}
-          req=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions",data=json.dumps(data).encode(),headers={"Content-Type":"application/json","x-goog-api-key":key})
+          set -euo pipefail
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo 'Missing GEMINI_API_KEY repository secret' > status.txt
+            exit 1
+          fi
+          cat > request.json <<'JSON'
+          {"model":"gemini-3.8-flash-tts","input":[{"type":"user_input","content":[{"type":"text","text":"قد فتحت جوّالك، ونسيت وش كنت تبي؟ تخيّل إنّك بتضبط المنبّه، وفجأة توصلك رسالة. تردّ، وتشوف مقطع، وبعد عشر دقايق تقفّل الجوّال وتنام. لحظة! ضبطت المنبّه؟","annotations":[{"type":"speech_metadata","style":"Warm deep male Saudi Gulf Arabic narrator, relaxed natural conversational documentary storytelling, short pause before the final question, no music."}]}]}],"response_format":{"type":"audio"},"generation_config":{"speech_config":[{"voice":"Algieba"}]}}
+          JSON
+          code=$(curl --silent --show-error --max-time 150 --output response.json --write-out '%{http_code}' \
+            -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' \
+            --data-binary @request.json https://generativelanguage.googleapis.com/v1beta/interactions) || { echo 'Network request failed or timed out' > status.txt; exit 1; }
+          echo "HTTP $code" > status.txt
+          python3 - "$code" <<'PY'
+          import os, json, base64, wave, pathlib, sys
           try:
-              with urllib.request.urlopen(req,timeout=120) as r: result=json.load(r)
-          except urllib.error.HTTPError as err:
-              msg=json.loads(err.read()).get("error",{})
-              raise SystemExit(str(err.code)+" "+str(msg.get("status"))+" "+str(msg.get("message","")).replace(key,"***")[:300])
-          audio=[base64.b64decode(c["data"]) for step in result.get("steps",[]) if step["type"]=="model_output" for c in step["content"] if c["type"]=="audio"]
-          if not audio: raise SystemExit("No audio: "+str(result.get("status")))
-          raw=b''.join(audio)
-          if raw.startswith(b'RIFF'): pathlib.Path('Algieba.wav').write_bytes(raw)
+              result = json.loads(pathlib.Path("response.json").read_text())
+          except Exception:
+              raise SystemExit("Invalid JSON response")
+          if sys.argv[1] != "200":
+              err = result.get("error", {})
+              message = str(err.get("status", "")) + " " + str(err.get("message", ""))
+              message = message.replace(os.environ["GEMINI_API_KEY"], "***")[:500]
+              with open("status.txt", "a") as f: f.write(message + "\n")
+              raise SystemExit("Gemini API returned HTTP " + sys.argv[1])
+          parts = [base64.b64decode(c["data"]) for s in result.get("steps", []) if s.get("type") == "model_output" for c in s.get("content", []) if c.get("type") == "audio" and c.get("data")]
+          if not parts:
+              with open("status.txt", "a") as f: f.write("No audio; status: " + str(result.get("status")) + "\n")
+              raise SystemExit("No audio in response")
+          raw = b"".join(parts)
+          if raw.startswith(b"RIFF"):
+              pathlib.Path("Algieba.wav").write_bytes(raw)
           else:
-              with wave.open('Algieba.wav','wb') as w:
-                  w.setparams((1,2,24000,0,'NONE','')); w.writeframes(raw)
-      - uses: actions/upload-artifact@v4
+              with wave.open("Algieba.wav", "wb") as w:
+                  w.setparams((1, 2, 24000, 0, "NONE", ""))
+                  w.writeframes(raw)
+          with open("status.txt", "a") as f: f.write("Audio generated successfully\n")
+          PY
+      - name: Save diagnostic status
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Algieba-status
+          path: status.txt
+          retention-days: 3
+      - name: Save audio
+        if: success()
+        uses: actions/upload-artifact@v4
         with:
           name: Algieba
           path: Algieba.wav
