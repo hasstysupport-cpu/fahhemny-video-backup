@@ -1,0 +1,40 @@
+name: MCV Algieba sample
+on:
+  push:
+    branches: ['mcv/algieba-sample-1218']
+    paths: ['.github/workflows/algieba-sample.yml']
+permissions: {}
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Generate Saudi Arabic sample
+        env:
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: python
+        run: |
+          import os, json, urllib.request, urllib.error, base64, wave, pathlib
+          key=os.getenv("KEY","").strip()
+          if not key: raise SystemExit("Missing GEMINI_API_KEY repository secret")
+          text="قد فتحت جوّالك، ونسيت وش كنت تبي؟ تخيّل إنّك بتضبط المنبّه، وفجأة توصلك رسالة. تردّ، وتشوف مقطع، وبعد عشر دقايق تقفّل الجوّال وتنام. لحظة! ضبطت المنبّه؟"
+          style="One male Saudi Arabian narrator, authentic colloquial Saudi Gulf dialect. Warm deep resonant relaxed voice, intimate documentary storytelling. Conversational pace. Short suspenseful pause before the last question. No music."
+          data={"model":"gemini-3.8-flash-tts","input":[{"type":"user_input","content":[{"type":"text","text":text,"annotations":[{"type":"speech_metadata","style":style}]}]}],"response_format":{"type":"audio"},"generation_config":{"speech_config":[{"voice":"Algieba"}]}}
+          req=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions",data=json.dumps(data).encode(),headers={"Content-Type":"application/json","x-goog-api-key":key})
+          try:
+              with urllib.request.urlopen(req,timeout=120) as r: result=json.load(r)
+          except urllib.error.HTTPError as err:
+              msg=json.loads(err.read()).get("error",{})
+              raise SystemExit(str(err.code)+" "+str(msg.get("status"))+" "+str(msg.get("message","")).replace(key,"***")[:300])
+          audio=[base64.b64decode(c["data"]) for step in result.get("steps",[]) if step["type"]=="model_output" for c in step["content"] if c["type"]=="audio"]
+          if not audio: raise SystemExit("No audio: "+str(result.get("status")))
+          raw=b''.join(audio)
+          if raw.startswith(b'RIFF'): pathlib.Path('Algieba.wav').write_bytes(raw)
+          else:
+              with wave.open('Algieba.wav','wb') as w:
+                  w.setparams((1,2,24000,0,'NONE','')); w.writeframes(raw)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Algieba
+          path: Algieba.wav
+          retention-days: 3
