@@ -44,6 +44,8 @@ jobs:
           fi
       - name: Load Arabic font
         run: mkdir -p mcv-psychology/public && cp project_files/fonts/IBMPlexSansArabic-Bold.ttf mcv-psychology/public/font.ttf
+      - name: Install media verification tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Render vertical video
         working-directory: mcv-psychology
         run: |
