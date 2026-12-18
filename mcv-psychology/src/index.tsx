@@ -1,7 +1,8 @@
+import {Story, type Timed} from './Story';
 import React from 'react';
 import {registerRoot, Composition, AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Sequence, delayRender, continueRender} from 'remotion';
 
-type Scene = {text: string; headline: string; start: number; frames: number; visual?: string};
+type Scene = Timed & {text: string; headline: string; start: number; frames: number; visual?: string};
 type Props = {title: string; duration: number; scenes: Scene[]};
 const fontHandle = delayRender('Load Arabic font');
 if (typeof document !== 'undefined') {
@@ -72,8 +73,8 @@ const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
 
 const Short: React.FC<Props> = ({duration,scenes}) => <AbsoluteFill style={{background:'#101725'}}>
   <Audio src={staticFile('voice.wav')}/>
-  {scenes.map((s,i)=><Sequence key={i} from={s.start} durationInFrames={s.frames}><SceneView scene={s} index={i}/></Sequence>)}
-  <Progress duration={duration}/>
+  {scenes.map((s,i)=><Sequence key={i} from={s.start} durationInFrames={s.frames}>{s.captions ? <Story scene={s} index={i}/> : <SceneView scene={s} index={i}/>}</Sequence>)}
+  {!scenes[0].captions && <Progress duration={duration}/>}
 </AbsoluteFill>;
 const Progress:React.FC<{duration:number}> = ({duration}) => {
   const f=useCurrentFrame();
