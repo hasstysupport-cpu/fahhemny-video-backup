@@ -1,0 +1,67 @@
+name: Lesh narration
+
+# Every time a scenario file lands in the shorts folder, build its narration with
+# the same Gemini settings as project/scripts/prepare.py and commit the audio,
+# its text and a pause-timed SRT next to it. Skips a scenario that already has audio.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'short for YouTube/project/drafts/*.json'
+      - 'short for YouTube/drafts/*.json'
+      - 'short for YouTube/scenarios/*.json'
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: 'Path to the scenario JSON'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  narrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Generate narration
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            files="${{ inputs.scenario }}"
+          else
+            files=$(git diff --name-only HEAD^ HEAD -- 'short for YouTube/project/drafts' 'short for YouTube/drafts' 'short for YouTube/scenarios' | grep '\.json$' || true)
+          fi
+          if [ -z "${files}" ]; then
+            echo 'No scenario files in this push.'
+            exit 0
+          fi
+          while IFS= read -r f; do
+            [ -z "${f}" ] && continue
+            [ -f "${f}" ] || { echo "gone: ${f}"; continue; }
+            stem=$(basename "${f}" .json)
+            python3 "short for YouTube/scripts/narrate.py" "${f}" "short for YouTube/audio/${stem}"
+          done <<< "${files}"
+
+      - name: Commit the audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "MCV narration"
+          git config user.email "actions@users.noreply.github.com"
+          git add "short for YouTube/audio"
+          if git diff --cached --quiet; then
+            echo 'Nothing new to commit.'
+            exit 0
+          fi
+          git commit -m "Add narration audio for a new scenario"
+          git push

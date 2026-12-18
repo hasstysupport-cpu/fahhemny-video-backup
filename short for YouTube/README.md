@@ -14,6 +14,8 @@
 
 ## الصوت (audio/)
 
-- `audio/draft-1-earworm/` — تعليق المسودة الأولى «ليش تعلق أغنية في راسك طول اليوم؟»: `narration-algieba.wav` (52.02 ثانية)، `narration.txt` (نص التعليق كما قُرئ)، `narration.srt` (توقيت تقديري مبني على السكتات في الصوت، مش مطابق كلمة بكلمة).
-- `audio/draft-2-embarrassing-moment/` — تعليق المسودة الثانية «ليش نتذكر المواقف المحرجة قبل النوم؟»: `narration-algieba.wav` (49.29 ثانية)، `narration.txt`، `narration.srt` بنفس الطريقة.
-- الصوت: Gemini 3.8 Flash TTS بصوت Algieba، بنفس إعدادات `project/scripts/prepare.py` (24 kHz mono WAV، طلب واحد لكل حلقة).
+- الصوت بيتعمل تلقائيًا. أي ملف سيناريو جديد يوصل في `project/drafts/` أو `drafts/` أو `scenarios/` بيشغّل workflow «Lesh narration» (`.github/workflows/lesh-narration.yml`)، بيعمل التعليق بنفس إعدادات `project/scripts/prepare.py` — Gemini 3.8 Flash TTS، صوت Algieba، 24 kHz mono WAV، طلب واحد للحلقة — وبيحفظ في `audio/<اسم ملف السيناريو>/` ثلاث ملفات: `narration-algieba.wav` و`narration.txt` و`narration.srt`، وبيرفعهم لوحده. لو الصوت موجود بالفعل بيتخطاه من غير ما يستهلك كوتة.
+- `audio/2026-12-18-1/` — «ليش تعلق أغنية في راسك طول اليوم؟» — 52.02 ثانية، 13 جملة في الترجمة.
+- `audio/2026-12-18-2/` — «ليش نتذكر المواقف المحرجة قبل النوم؟» — 49.29 ثانية، 16 جملة.
+- الترجمة موقوتة على السكتات الحقيقية في الصوت، فهي تقديرية ومش مطابقة كلمة بكلمة.
+- الكود اللي بيعمل الصوت والترجمة: `scripts/narrate.py`.
