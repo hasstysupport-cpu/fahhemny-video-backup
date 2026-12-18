@@ -1,3 +1,4 @@
+import {Challenge} from './Challenge';
 import {Story, type Timed} from './Story';
 import React from 'react';
 import {registerRoot, Composition, AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Sequence, delayRender, continueRender} from 'remotion';
@@ -73,7 +74,7 @@ const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
 
 const Short: React.FC<Props> = ({duration,scenes}) => <AbsoluteFill style={{background:'#101725'}}>
   <Audio src={staticFile('voice.wav')}/>
-  {scenes.map((s,i)=><Sequence key={i} from={s.start} durationInFrames={s.frames}>{s.captions ? <Story scene={s} index={i}/> : <SceneView scene={s} index={i}/>}</Sequence>)}
+  {scenes.map((s,i)=><Sequence key={i} from={s.start} durationInFrames={s.frames}>{s.captions && (s.visual==="stroop"||s.visual==="spotlight") ? <Challenge scene={s} index={i}/> : s.captions ? <Story scene={s} index={i}/> : <SceneView scene={s} index={i}/>}</Sequence>)}
   {!scenes[0].captions && <Progress duration={duration}/>}
 </AbsoluteFill>;
 const Progress:React.FC<{duration:number}> = ({duration}) => {

@@ -22,6 +22,9 @@ if "recording" in episode:
     if folder.resolve() not in source.parents or hashlib.sha256(source.read_bytes()).hexdigest() != episode["wavSha256"]:
         raise SystemExit("Recording mismatch")
     shutil.copyfile(source, PUBLIC / "voice.wav")
+    if episode.get("inserts"):
+        from pauses import mix
+        mix(PUBLIC / "voice.wav", episode["inserts"])
 elif os.environ.get("MOCK_AUDIO"):
     import shutil
     shutil.copyfile(os.environ["MOCK_AUDIO"], PUBLIC / "voice.wav")
