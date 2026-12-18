@@ -37,7 +37,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             python3 scripts/prepare.py "$EPISODE"
           else
-            git diff --name-only HEAD^ HEAD -- 'mcv-psychology/episodes/*.json' > /tmp/episodes
+            git -C .. diff --diff-filter=AM --name-only HEAD^ HEAD -- 'mcv-psychology/episodes/*.json' > /tmp/episodes
             test "$(wc -l < /tmp/episodes)" -eq 1
             read -r path < /tmp/episodes
             python3 scripts/prepare.py "../$path"
