@@ -1,0 +1,61 @@
+name: MCV psychology render
+on:
+  push:
+    branches: [main]
+    paths: ['mcv-psychology/episodes/*.json']
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: 'Path relative to mcv-psychology, e.g. examples/demo.json'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mcv-psychology/package-lock.json
+      - name: Install dependencies
+        working-directory: mcv-psychology
+        run: npm ci
+      - name: Prepare narration and scenes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EPISODE: ${{ inputs.episode }}
+        run: |
+          set -euo pipefail
+          cd mcv-psychology
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            python3 scripts/prepare.py "$EPISODE"
+          else
+            git diff --name-only HEAD^ HEAD -- 'mcv-psychology/episodes/*.json' > /tmp/episodes
+            test "$(wc -l < /tmp/episodes)" -eq 1
+            read -r path < /tmp/episodes
+            python3 scripts/prepare.py "../$path"
+          fi
+      - name: Load Arabic font
+        run: mkdir -p mcv-psychology/public && cp project_files/fonts/IBMPlexSansArabic-Bold.ttf mcv-psychology/public/font.ttf
+      - name: Install media verification tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render vertical video
+        working-directory: mcv-psychology
+        run: |
+          npx tsc --noEmit
+          npm run render -- --concurrency=2
+          ffprobe -v error -show_entries stream=codec_type,width,height -of json out/short.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcv-psychology-${{ github.run_id }}
+          path: |
+            mcv-psychology/out/short.mp4
+            mcv-psychology/out/metadata.json
+          retention-days: 7
