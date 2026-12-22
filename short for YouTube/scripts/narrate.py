@@ -163,6 +163,14 @@ def main():
     if not key:
         raise SystemExit("Missing GEMINI_API_KEY")
     os.makedirs(outdir, exist_ok=True)
+    if ep.get("voice") == "Fenrir":
+        style = ("Speak in authentic colloquial Saudi Arabic, young adult male, like a witty friend challenging the viewer in a cafe. Punchy conversational rhythm. No intro or music. Start instantly. Dramatic, excited, with sharp contrast, a smile in your voice. Never shout. Pronounce each word clearly. Pause briefly at punctuation, sound curious on questions.")
+        for i,scene in enumerate(ep['scenes']):
+            target = os.path.join(outdir, "Fenrir-%02d.wav" % (i+1))
+            if os.path.exists(target) and not force: continue
+            dur = write_wav(tts(scene['text'],key,"Fenrir",style),target)
+            print(i+1, round(dur,2))
+        return
     if ep.get("voiceAudition") is True:
         if len(text)>250: raise SystemExit("Auditions are short samples only")
         for voice in ("Puck", "Fenrir"):
