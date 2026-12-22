@@ -29,14 +29,14 @@ def narration_of(ep):
     return text
 
 
-def tts(text, key):
+def tts(text, key, voice=VOICE, style=STYLE):
     body = {
         "model": MODEL,
         "input": [{"type": "user_input", "content": [
             {"type": "text", "text": text,
-             "annotations": [{"type": "speech_metadata", "style": STYLE}]}]}],
+             "annotations": [{"type": "speech_metadata", "style": style}]}]}],
         "response_format": {"type": "audio"},
-        "generation_config": {"speech_config": [{"voice": VOICE}]},
+        "generation_config": {"speech_config": [{"voice": voice}]},
     }
     req = urllib.request.Request(
         ENDPOINT, data=json.dumps(body, ensure_ascii=False).encode(),
@@ -163,6 +163,16 @@ def main():
     if not key:
         raise SystemExit("Missing GEMINI_API_KEY")
     os.makedirs(outdir, exist_ok=True)
+    if ep.get("voiceAudition") is True:
+        if len(text)>250: raise SystemExit("Auditions are short samples only")
+        for voice in ("Puck", "Fenrir"):
+            target = os.path.join(outdir, "preview-" + voice + ".wav")
+            if os.path.exists(target) and not force: continue
+            style = ("Speak in authentic colloquial Saudi Arabic, young adult male, like a witty friend challenging the viewer in a cafe. Punchy conversational rhythm, about ten seconds. No intro or music. Start instantly. Playful first question, warm gift, fast cheeky offer, sudden short startled refusal, then curious and softer. Never shout. " + ("Smiling and mischievous." if voice=="Puck" else "Dramatic, excited, with sharp contrast."))
+            dur = write_wav(tts(text,key,voice,style), target)
+            print(voice, round(dur,2))
+            srt(text,target,os.path.join(outdir,voice+".srt"))
+        return
     dur = write_wav(tts(text, key), wav)
     if not 3 <= dur <= 180:
         raise SystemExit("unexpected audio length %.1fs" % dur)
