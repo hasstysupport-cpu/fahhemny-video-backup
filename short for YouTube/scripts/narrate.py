@@ -29,9 +29,9 @@ def narration_of(ep):
     return text
 
 
-def tts(text, key, voice=VOICE, style=STYLE):
+def tts(text, key, voice=VOICE, style=STYLE, model=MODEL):
     body = {
-        "model": MODEL,
+        "model": model,
         "input": [{"type": "user_input", "content": [
             {"type": "text", "text": text,
              "annotations": [{"type": "speech_metadata", "style": style}]}]}],
@@ -168,7 +168,8 @@ def main():
         for i,scene in enumerate(ep['scenes']):
             target = os.path.join(outdir, "Fenrir-%02d.wav" % (i+1))
             if os.path.exists(target) and not force: continue
-            dur = write_wav(tts(scene['text'],key,"Fenrir",style),target)
+            model = "gemini-3.8-flash-lite-tts" if ep.get("lite") is True else MODEL
+            dur = write_wav(tts(scene['text'],key,"Fenrir",style,model),target)
             print(i+1, round(dur,2))
         return
     if ep.get("voiceAudition") is True:
