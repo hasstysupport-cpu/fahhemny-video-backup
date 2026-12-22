@@ -70,6 +70,31 @@ const Illustration: React.FC<{kind:string;color:string}> = ({kind,color}) => {
     </g>
   </svg>;
 };
+const Experiment:React.FC<{kind:string;frames:number}> = ({kind,frames})=>{
+ const f=useCurrentFrame(), t=f/frames, cup=kind.startsWith('mug'), second=kind.includes('reverse'), reveal=kind.endsWith('show'), target=second?9:26;
+ const value=kind.split('-')[1];
+ return <svg viewBox="0 0 800 770" style={{position:'absolute',top:530,left:112,width:800,height:770}}>
+ <defs><linearGradient id="glaze"><stop stopColor="#245ba3"/><stop offset=".28" stopColor="#86dbff"/><stop offset=".8" stopColor="#3384dc"/><stop offset="1" stopColor="#20458c"/></linearGradient></defs>
+ <rect x="5" y="5" width="790" height="748" rx="60" fill="#0b1426" stroke="#425474" strokeWidth="3"/>
+ {cup?<g>
+ <ellipse cx="395" cy="534" rx="281" ry="39" fill="#233451"/>
+ <g transform={'translate(0 '+(-13*Math.sin(t*Math.PI))+')'}>
+ <path d="M540 229 C780 144 729 463 531 434" stroke="#408de1" strokeWidth="49" fill="none"/>
+ <path d="M173 164 H562 L545 460 Q540 532 368 532 Q195 532 190 460Z" fill="url(#glaze)"/>
+ <ellipse cx="367" cy="164" rx="194" ry="53" fill="#173658" stroke="#b6ebff" strokeWidth="14"/>
+ <ellipse cx="367" cy="177" rx="159" ry="29" fill="#703b20"/>
+ <path d="M366 258 L390 318 456 322 405 365 421 430 366 393 311 430 327 365 276 322 342 318Z" fill="#ffe268"/>
+ </g>
+ <g transform={'translate(400 '+(646+35*Math.max(0,1-f/8))+')'}>
+ <rect x="-268" y="-62" width="536" height="124" rx="62" fill="#ffe268"/>
+ <text textAnchor="middle" y="23" fill="#102038" fontSize="66">{value==='both'?'١٠  ←  ٣٠':value==='gift'?'هدية':value==='mine'?'صار لي':value==='ask'?'بكم؟':value+' ريال'}</text></g>
+ </g>:<g>
+ {Array.from({length:36},(_,i)=> <g key={i} transform={'translate('+(115+i%6*114)+' '+(95+Math.floor(i/6)*111)+')'} stroke={reveal&&i===target?'#ffe265':'#dbf4ff'} strokeWidth="9" fill="none">
+ <circle r="32"/>{(second?i!==target:i===target)&&<path d="M0 12 V49"/>}
+ {reveal&&i===target&&<circle r={51+2*Math.sin(f/5)} strokeWidth="5"/>}</g>)}
+ <rect x="62" y="703" width={676*(reveal?1:1-t)} height="10" rx="5" fill="#ffe265"/>
+ </g>}</svg>
+};
 const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -83,7 +108,7 @@ const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
     <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 36%, '+color+'33, transparent 64%)'}}/>
     <div style={{position:'absolute',top:100,left:80,right:80,display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:34,color:'#d2ddf1'}}><span>MCV</span><span dir="rtl">ليش؟</span></div>
     <div style={{position:'absolute',top:230,left:75,right:75, height:330,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:78,lineHeight:1.45, direction:'rtl',opacity:clamp(frame,0,12,0,1),translate:'0 '+(45*(1-enter))+'px'}}>{scene.headline}</div>
-    {scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
+    {scene.visual && /^(mug-|seek-)/.test(scene.visual) ? <Experiment kind={scene.visual} frames={scene.frames}/> : scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
       {index%3===0 ? <>
         {[0,1,2,3].map(i=><circle key={i} cx="400" cy="340" r={65+i*65+Math.sin(frame/12-i)*12} fill="none" stroke={color} strokeWidth={i===0?15:5} opacity={1-i*.16}/>)}
         <text x="400" y="390" textAnchor="middle" fontSize="125" fill={color} fontFamily="sans-serif">?</text>
