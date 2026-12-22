@@ -169,7 +169,19 @@ def main():
             target = os.path.join(outdir, "Fenrir-%02d.wav" % (i+1))
             if os.path.exists(target) and not force: continue
             model = "gemini-3.8-flash-lite-tts" if ep.get("lite") is True else MODEL
-            dur = write_wav(tts(scene['text'],key,"Fenrir",style,model),target)
+            import time
+            if i and i%3==0: time.sleep(63)
+            try:
+                raw = tts(scene['text'],key,"Fenrir",style,model)
+            except SystemExit as ex:
+                if "HTTP 429" not in str(ex): raise
+                if "per minute" in str(ex):
+                    time.sleep(65)
+                    raw = tts(scene['text'],key,"Fenrir",style,model)
+                else:
+                    print("Daily quota reached. Keeping finished scenes.")
+                    return
+            dur = write_wav(raw,target)
             print(i+1, round(dur,2))
         return
     if ep.get("voiceAudition") is True:
