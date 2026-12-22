@@ -18,7 +18,33 @@ const Illustration: React.FC<{kind:string;color:string}> = ({kind,color}) => {
   const pulse = 1 + 0.025 * Math.sin(f/9);
   return <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
     <g transform={'translate(400 350) scale('+pulse+') translate(-400 -350)'} stroke={color} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" fill="none">
-      {kind==='phone' ? <>
+      {kind==='anchor' ? <>
+        <rect x="95" y="120" width="265" height="360" rx="42" fill="#202d43"/>
+        <rect x="440" y="120" width="265" height="360" rx="42" fill="#202d43"/>
+        <text x="228" y="350" textAnchor="middle" fontSize="150" fill={color} stroke="none" fontFamily="PlexArabic">٢٠</text>
+        <text x="573" y="350" textAnchor="middle" fontSize="150" fill={color} stroke="none" fontFamily="PlexArabic">٧٠</text>
+        <path d="M228 520V590M573 520V590M165 590H291M510 590H636"/>
+      </> : kind==='globe' ? <>
+        <circle cx="400" cy="340" r="235" fill="#202d43"/>
+        <path d="M260 170Q335 120 430 155L505 205L475 278L535 330L478 390L448 505L365 560L325 470L270 420L225 320Z" fill={color} stroke="none"/>
+        <path d="M175 340H625M400 105Q310 210 310 340T400 575M400 105Q490 210 490 340T400 575"/>
+      </> : kind==='cafe' ? <>
+        <path d="M145 470H655M220 470L180 610M580 470L620 610"/>
+        <rect x="285" y="235" width="230" height="205" rx="35" fill="#202d43"/>
+        <path d="M515 285Q620 280 610 365Q600 430 515 395"/>
+        <path d="M320 205Q300 150 340 105M400 205Q380 145 420 90M480 205Q460 150 500 110"/>
+        <circle cx="675" cy="180" r="85" fill="#202d43"/><path d="M675 180V125M675 180L720 205"/>
+      </> : kind==='peak' ? <>
+        <path d="M115 545H690M145 565V105"/>
+        <path d="M145 470L250 430L330 475L430 145L520 420L635 360" strokeWidth="22"/>
+        <circle cx="430" cy="145" r="28" fill={color}/>
+        <path d="M430 85V25M395 50L430 20L465 50"/>
+      </> : kind==='ending' ? <>
+        <path d="M175 590V160H535V590M245 590V245H465V590" fill="#202d43"/>
+        <path d="M560 300Q650 300 650 390Q650 490 530 510"/>
+        <path d="M560 300L600 255M560 300L605 340"/>
+        <path d="M650 205L670 145L690 205L750 225L690 245L670 305L650 245L590 225Z" fill={color} stroke="none"/>
+      </> : kind==='phone' ? <>
         <rect x="260" y="90" width="280" height="500" rx="48" fill="#202d43"/>
         <path d="M350 125 H450 M360 550 H440 M305 245 H495 M305 295 H450 M305 345 H470"/>
         {[0,1,2].map(i=><circle key={i} cx={565+i*30} cy={180-i*25} r={9+i*2} fill={color}/>)}
