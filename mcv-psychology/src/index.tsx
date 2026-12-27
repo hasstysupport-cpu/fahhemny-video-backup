@@ -95,6 +95,48 @@ const Experiment:React.FC<{kind:string;frames:number}> = ({kind,frames})=>{
  <rect x="62" y="703" width={676*(reveal?1:1-t)} height="10" rx="5" fill="#ffe265"/>
  </g>}</svg>
 };
+const GrayContrast: React.FC<{kind: string; frames: number}> = ({kind, frames}) => {
+  const frame = useCurrentFrame();
+  const isGuess = kind === 'gray-guess';
+  const removeBackgrounds = kind === 'gray-reveal'
+    ? clamp(frame, 0, 16, 0, 1)
+    : isGuess || kind === 'gray-context' ? 0 : 1;
+  const surface = (value: number) => {
+    const channel = Math.round(value + (67 - value) * removeBackgrounds);
+    return 'rgb(' + channel + ',' + channel + ',' + channel + ')';
+  };
+  const patch = '#828282';
+  return (
+    <div lang="ar" style={{position:'absolute', top:590, left:120, width:800}}>
+      <div style={{display:'flex', gap:16, direction:'ltr'}}>
+        {[18, 244].map((level, index) => (
+          <div key={level} style={{flex:1, textAlign:'center', color:'#eaf1fc'}}>
+            <div style={{
+              height:454, borderRadius:32, background:surface(level),
+              outline:'2px solid #7686a2', display:'grid', placeItems:'center',
+            }}>
+              <div style={{width:142, height:142, background:patch}} />
+            </div>
+            <div style={{fontSize:62, marginTop:24}}>{index === 0 ? 'أ' : 'ب'}</div>
+          </div>
+        ))}
+      </div>
+      {isGuess ? (
+        <div style={{height:9, marginTop:22, background:'#34425b', borderRadius:8}}>
+          <div style={{
+            width:clamp(frame, 0, Math.max(frames - 1, 1), 100, 0) + '%',
+            height:9, borderRadius:8, background:'#ffe15b',
+          }} />
+        </div>
+      ) : (
+        <div dir="rtl" style={{textAlign:'center', marginTop:18, color:'#ffe15b', fontSize:49}}>
+          {kind === 'gray-context' ? 'الخلفية تغيّر الإحساس' : 'نفس درجة الرمادي'}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -107,8 +149,8 @@ const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
   return <AbsoluteFill style={{background:'#101725', color:'#fff',fontFamily:'PlexArabic, sans-serif', overflow:'hidden'}}>
     <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 36%, '+color+'33, transparent 64%)'}}/>
     <div style={{position:'absolute',top:100,left:80,right:80,display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:34,color:'#d2ddf1'}}><span>MCV</span><span dir="rtl">ليش؟</span></div>
-    <div style={{position:'absolute',top:230,left:75,right:75, height:330,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:78,lineHeight:1.45, direction:'rtl',opacity:clamp(frame,0,12,0,1),translate:'0 '+(45*(1-enter))+'px'}}>{scene.headline}</div>
-    {scene.visual && /^(mug-|seek-)/.test(scene.visual) ? <Experiment kind={scene.visual} frames={scene.frames}/> : scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
+    <div style={{position:'absolute',top:230,left:75,right:75, height:330,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:78,lineHeight:1.45, direction:'rtl',opacity:scene.visual?.startsWith('gray-') ? 1 : clamp(frame,0,12,0,1),translate:'0 '+(scene.visual?.startsWith('gray-') ? 0 : 45*(1-enter))+'px'}}>{scene.headline}</div>
+    {scene.visual?.startsWith('gray-') ? <GrayContrast kind={scene.visual} frames={scene.frames}/> : scene.visual && /^(mug-|seek-)/.test(scene.visual) ? <Experiment kind={scene.visual} frames={scene.frames}/> : scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
       {index%3===0 ? <>
         {[0,1,2,3].map(i=><circle key={i} cx="400" cy="340" r={65+i*65+Math.sin(frame/12-i)*12} fill="none" stroke={color} strokeWidth={i===0?15:5} opacity={1-i*.16}/>)}
         <text x="400" y="390" textAnchor="middle" fontSize="125" fill={color} fontFamily="sans-serif">?</text>
