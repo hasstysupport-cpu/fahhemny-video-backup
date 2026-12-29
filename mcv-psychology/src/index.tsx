@@ -137,6 +137,38 @@ const GrayContrast: React.FC<{kind: string; frames: number}> = ({kind, frames}) 
   );
 };
 
+const LengthIllusion: React.FC<{kind: string; frames: number}> = ({kind, frames}) => {
+  const frame = useCurrentFrame();
+  const guess = kind === 'length-guess';
+  const repeat = kind === 'length-context';
+  const reveal = kind === 'length-reveal';
+  const fins = guess || repeat ? 1 : reveal ? clamp(frame, 0, 16, 1, 0) : 0;
+  const guides = reveal ? clamp(frame, 12, 25, 0, 1) : guess || repeat ? 0 : 1;
+  return (
+    <div lang="ar" style={{position:'absolute',left:82,top:572,width:806}}>
+      <svg viewBox="0 0 806 660" width="806" height="660" aria-hidden="true">
+        <rect x="2" y="3" width="802" height="638" rx="48" fill="#111e32" stroke="#415475" strokeWidth="3"/>
+        <g opacity={guides} stroke="#ffe15b" strokeWidth="4" strokeDasharray="9 13">
+          <path d="M207 133V568M599 133V568"/>
+        </g>
+        {[214, 482].map((y, index) => {
+          const distance = index === 0 ? -70 : 70;
+          return <g key={y}>
+            <path d={`M207 ${y}H599`} fill="none" stroke="#d9ecff" strokeWidth="13" strokeLinecap="round"/>
+            <g opacity={fins} stroke="#d9ecff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" fill="none">
+              <path d={`M${207 + distance} ${y - 58}L207 ${y}l${distance} 58M${599 - distance} ${y - 58}L599 ${y}l${-distance} 58`}/>
+            </g>
+            <text x="70" y={y + 13} fill="#ffe15b" textAnchor="middle" fontFamily="PlexArabic" fontSize="52">{index === 0 ? 'أ' : 'ب'}</text>
+          </g>;
+        })}
+      </svg>
+      {guess && <div style={{height:9,background:'#34425b',borderRadius:8,margin:'10px 45px 0'}}>
+        <div style={{height:9,borderRadius:8,background:'#ffe15b',width:clamp(frame,0,Math.max(frames-1,1),100,0)+'%'}}/>
+      </div>}
+    </div>
+  );
+};
+
 const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -149,8 +181,8 @@ const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
   return <AbsoluteFill style={{background:'#101725', color:'#fff',fontFamily:'PlexArabic, sans-serif', overflow:'hidden'}}>
     <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 36%, '+color+'33, transparent 64%)'}}/>
     <div style={{position:'absolute',top:100,left:80,right:80,display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:34,color:'#d2ddf1'}}><span>MCV</span><span dir="rtl">ليش؟</span></div>
-    <div style={{position:'absolute',top:230,left:75,right:75, height:330,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:78,lineHeight:1.45, direction:'rtl',opacity:scene.visual?.startsWith('gray-') ? 1 : clamp(frame,0,12,0,1),translate:'0 '+(scene.visual?.startsWith('gray-') ? 0 : 45*(1-enter))+'px'}}>{scene.headline}</div>
-    {scene.visual?.startsWith('gray-') ? <GrayContrast kind={scene.visual} frames={scene.frames}/> : scene.visual && /^(mug-|seek-)/.test(scene.visual) ? <Experiment kind={scene.visual} frames={scene.frames}/> : scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
+    <div style={{position:'absolute',top:230,left:75,right:75, height:330,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:78,lineHeight:1.45, direction:'rtl',opacity:/^(gray|length)-/.test(scene.visual ?? '') ? 1 : clamp(frame,0,12,0,1),translate:'0 '+(/^(gray|length)-/.test(scene.visual ?? '') ? 0 : 45*(1-enter))+'px'}}>{scene.headline}</div>
+    {scene.visual?.startsWith('length-') ? <LengthIllusion kind={scene.visual} frames={scene.frames}/> : scene.visual?.startsWith('gray-') ? <GrayContrast kind={scene.visual} frames={scene.frames}/> : scene.visual && /^(mug-|seek-)/.test(scene.visual) ? <Experiment kind={scene.visual} frames={scene.frames}/> : scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
       {index%3===0 ? <>
         {[0,1,2,3].map(i=><circle key={i} cx="400" cy="340" r={65+i*65+Math.sin(frame/12-i)*12} fill="none" stroke={color} strokeWidth={i===0?15:5} opacity={1-i*.16}/>)}
         <text x="400" y="390" textAnchor="middle" fontSize="125" fill={color} fontFamily="sans-serif">?</text>
