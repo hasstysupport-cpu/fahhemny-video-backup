@@ -169,6 +169,26 @@ const LengthIllusion: React.FC<{kind: string; frames: number}> = ({kind, frames}
   );
 };
 
+const ImpliedTriangle: React.FC<{kind:string; frames:number}> = ({kind, frames}) => {
+  const frame = useCurrentFrame();
+  const guess = kind === 'triangle-guess';
+  const reveal = kind === 'triangle-reveal';
+  const turn = reveal ? clamp(frame, 0, 26, 0, 65) : kind === 'triangle-explain' ? 65 : 0;
+  return <div lang="ar" style={{position:'absolute',left:100,top:540,width:808}}>
+    <svg viewBox="0 0 800 700" width="808" height="707" aria-hidden="true">
+      <rect x="2" y="2" width="796" height="696" rx="46" fill="#142039" stroke="#496185" strokeWidth="3"/>
+      {[[400,154,90],[176,542,-30],[624,542,-150]].map(([x,y,angle],i)=>
+        <g key={x} transform={`translate(${x} ${y}) rotate(${angle + (i === 1 ? -turn : turn)})`}>
+          <path d="M0 0 L88.335 -51 A102 102 0 1 0 88.335 51 Z" fill="#e0f2ff"/>
+        </g>
+      )}
+    </svg>
+    {guess && <div style={{margin:'18px 40px 0',height:10,borderRadius:8,background:'#34425b'}}>
+      <div style={{height:10,borderRadius:8,background:'#ffe15b',width:clamp(frame,0,Math.max(frames-1,1),100,0)+'%'}}/>
+    </div>}
+  </div>;
+};
+
 const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -181,8 +201,8 @@ const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
   return <AbsoluteFill style={{background:'#101725', color:'#fff',fontFamily:'PlexArabic, sans-serif', overflow:'hidden'}}>
     <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 36%, '+color+'33, transparent 64%)'}}/>
     <div style={{position:'absolute',top:100,left:80,right:80,display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:34,color:'#d2ddf1'}}><span>MCV</span><span dir="rtl">ليش؟</span></div>
-    <div style={{position:'absolute',top:230,left:75,right:75, height:330,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:78,lineHeight:1.45, direction:'rtl',opacity:/^(gray|length)-/.test(scene.visual ?? '') ? 1 : clamp(frame,0,12,0,1),translate:'0 '+(/^(gray|length)-/.test(scene.visual ?? '') ? 0 : 45*(1-enter))+'px'}}>{scene.headline}</div>
-    {scene.visual?.startsWith('length-') ? <LengthIllusion kind={scene.visual} frames={scene.frames}/> : scene.visual?.startsWith('gray-') ? <GrayContrast kind={scene.visual} frames={scene.frames}/> : scene.visual && /^(mug-|seek-)/.test(scene.visual) ? <Experiment kind={scene.visual} frames={scene.frames}/> : scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
+    <div style={{position:'absolute',top:230,left:75,right:75, height:330,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:78,lineHeight:1.45, direction:'rtl',opacity:/^(gray|length|triangle)-/.test(scene.visual ?? '') ? 1 : clamp(frame,0,12,0,1),translate:'0 '+(/^(gray|length|triangle)-/.test(scene.visual ?? '') ? 0 : 45*(1-enter))+'px'}}>{scene.headline}</div>
+    {scene.visual?.startsWith('triangle-') ? <ImpliedTriangle kind={scene.visual} frames={scene.frames}/> : scene.visual?.startsWith('length-') ? <LengthIllusion kind={scene.visual} frames={scene.frames}/> : scene.visual?.startsWith('gray-') ? <GrayContrast kind={scene.visual} frames={scene.frames}/> : scene.visual && /^(mug-|seek-)/.test(scene.visual) ? <Experiment kind={scene.visual} frames={scene.frames}/> : scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
       {index%3===0 ? <>
         {[0,1,2,3].map(i=><circle key={i} cx="400" cy="340" r={65+i*65+Math.sin(frame/12-i)*12} fill="none" stroke={color} strokeWidth={i===0?15:5} opacity={1-i*.16}/>)}
         <text x="400" y="390" textAnchor="middle" fontSize="125" fill={color} fontFamily="sans-serif">?</text>
