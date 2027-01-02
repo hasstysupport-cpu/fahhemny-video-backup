@@ -189,6 +189,28 @@ const ImpliedTriangle: React.FC<{kind:string; frames:number}> = ({kind, frames})
   </div>;
 };
 
+const RotationPuzzle: React.FC<{kind:string; frames:number}> = ({kind, frames}) => {
+  const frame = useCurrentFrame();
+  const angle = kind === 'rotate-guess' ? 0 : kind === 'rotate-reveal' ? clamp(frame, 0, 33, 0, 90) : 90;
+  const tiles = [[-1,-1],[0,-1],[-1,0],[-1,1],[0,1],[1,1]];
+  return <div lang="ar" style={{position:'absolute',left:88,top:572,width:832}}>
+    <svg viewBox="0 0 832 630" width="832" height="630" aria-hidden="true">
+      <rect x="3" y="3" width="826" height="624" rx="48" fill="#111e32" stroke="#415475" strokeWidth="4"/>
+      {[216,616].map((x,i)=><g key={x}>
+        <rect x={x-185} y="96" width="370" height="414" rx="34" fill="#1b2b45"/>
+        <g transform={`translate(${x} 303) rotate(${i===0 ? angle : 90})`}>
+          {tiles.map(([u,v],j)=><rect key={j} x={u*78-36} y={v*78-36} width="72" height="72" rx="10" fill={i===0?'#80c7ff':'#ffe15b'}/>)}
+          <rect x="-126" y="-126" width="24" height="24" rx="8" fill="#101725"/>
+        </g>
+        <text x={x} y="577" textAnchor="middle" fontFamily="PlexArabic" fontSize="48" fill="#e9f2ff">{i===0?'أ':'ب'}</text>
+      </g>)}
+    </svg>
+    {kind==='rotate-guess' && <div style={{height:10,margin:'20px 44px 0',background:'#34425b',borderRadius:8}}>
+      <div style={{height:10,borderRadius:8,background:'#ffe15b',width:clamp(frame,0,Math.max(frames-1,1),100,0)+'%'}}/>
+    </div>}
+  </div>;
+};
+
 const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -201,8 +223,8 @@ const SceneView: React.FC<{scene:Scene; index:number}> = ({scene,index}) => {
   return <AbsoluteFill style={{background:'#101725', color:'#fff',fontFamily:'PlexArabic, sans-serif', overflow:'hidden'}}>
     <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 36%, '+color+'33, transparent 64%)'}}/>
     <div style={{position:'absolute',top:100,left:80,right:80,display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:34,color:'#d2ddf1'}}><span>MCV</span><span dir="rtl">ليش؟</span></div>
-    <div style={{position:'absolute',top:230,left:75,right:75, height:330,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:78,lineHeight:1.45, direction:'rtl',opacity:/^(gray|length|triangle)-/.test(scene.visual ?? '') ? 1 : clamp(frame,0,12,0,1),translate:'0 '+(/^(gray|length|triangle)-/.test(scene.visual ?? '') ? 0 : 45*(1-enter))+'px'}}>{scene.headline}</div>
-    {scene.visual?.startsWith('triangle-') ? <ImpliedTriangle kind={scene.visual} frames={scene.frames}/> : scene.visual?.startsWith('length-') ? <LengthIllusion kind={scene.visual} frames={scene.frames}/> : scene.visual?.startsWith('gray-') ? <GrayContrast kind={scene.visual} frames={scene.frames}/> : scene.visual && /^(mug-|seek-)/.test(scene.visual) ? <Experiment kind={scene.visual} frames={scene.frames}/> : scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
+    <div style={{position:'absolute',top:230,left:75,right:75, height:330,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:78,lineHeight:1.45, direction:'rtl',opacity:/^(gray|length|triangle|rotate)-/.test(scene.visual ?? '') ? 1 : clamp(frame,0,12,0,1),translate:'0 '+(/^(gray|length|triangle|rotate)-/.test(scene.visual ?? '') ? 0 : 45*(1-enter))+'px'}}>{scene.headline}</div>
+    {scene.visual?.startsWith('rotate-') ? <RotationPuzzle kind={scene.visual} frames={scene.frames}/> : scene.visual?.startsWith('triangle-') ? <ImpliedTriangle kind={scene.visual} frames={scene.frames}/> : scene.visual?.startsWith('length-') ? <LengthIllusion kind={scene.visual} frames={scene.frames}/> : scene.visual?.startsWith('gray-') ? <GrayContrast kind={scene.visual} frames={scene.frames}/> : scene.visual && /^(mug-|seek-)/.test(scene.visual) ? <Experiment kind={scene.visual} frames={scene.frames}/> : scene.visual ? <Illustration kind={scene.visual} color={color}/> : <svg viewBox="0 0 800 700" style={{position:'absolute',top:610,left:140,width:800,height:700}}>
       {index%3===0 ? <>
         {[0,1,2,3].map(i=><circle key={i} cx="400" cy="340" r={65+i*65+Math.sin(frame/12-i)*12} fill="none" stroke={color} strokeWidth={i===0?15:5} opacity={1-i*.16}/>)}
         <text x="400" y="390" textAnchor="middle" fontSize="125" fill={color} fontFamily="sans-serif">?</text>
